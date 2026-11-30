@@ -2612,4 +2612,80 @@ A separate rerun of #5 passed, so the real baseline is about 16-17 of 40 (see th
 
 ---
 
+## Entry 45 ("Recents" chat history in the sidebar, saved only in the browser)
+
+**Date:** 2026-11-29
+**Who:**
+**Tool:** Claude Code (VS Code)
+
+**Prompt (summary):**
+> New feature, plan first with the scope check: "Recents" in the sidebar, styled like Claude's, with no accounts and no database, saved only in the student's browser (localStorage).
+> - **Saving:** each chat is saved after every answer (messages, sources and cards shown, time), titled by the first question; keep about 30; try/catch everywhere.
+> - **Sidebar order:** logo + toggle, New chat (now a plus icon, also in the rail), Recents, Browse by service.
+> - **Recents:** a gray header with a chevron that collapses the list; one-line titles with "…"; hover rows with a "…" menu (Delete); "Clear all history"; inline "Are you sure?" (no `confirm()`); a "Saved only in this browser." note; an empty state.
+> - **Browse by service:** a collapsible header too; both remembered, default expanded.
+> - **Reopening:** a chat reopens exactly as it was, with no Gemini calls, can continue, and shows its date.
+> - **Privacy:** crisis chats aren't saved.
+> - **Mobile and accessibility:** the drawer has both sections; headers are buttons with aria-expanded; the menus work with the keyboard; reduced motion has no slide.
+> - **Testing:** Playwright with fake replies, screenshots, tsc, eslint, build and check:sidebar; update the log and stop.
+
+**Scope check:**
+- **An extra UI feature beyond the assignment's required capabilities,** with no new sources, AI or servers.
+- **Flagged privacy:** chats live in the browser, so on a shared computer the next person could see them. That's limited by the visible note, Delete and Clear all, nothing going to a server, and crisis chats never saved.
+- **Production note:** real history would need accounts and server storage.
+- The screenshots of Claude's sidebar mentioned in the request didn't come through, so the design follows the written description.
+
+**What the AI did:**
+- **New `lib/chat-history.ts`:**
+  - saves `{ id, title, createdAt, updatedAt, turns }` under `csulb-chats-v1`; `turns` are the questions with their finished answers (the full reply: sources, cards, buttons, follow-ups);
+  - newest first, capped at 30;
+  - every read and write is in try/catch, garbage data is ignored, and if storage is full it drops the oldest and retries once;
+  - `useChats()` keeps the desktop sidebar and the drawer in sync.
+- **`components/chat/chat-app.tsx`:**
+  - a chat id is created on the first question, and the chat is saved after each new finished answer. Opening a chat doesn't re-save it, so it doesn't jump to the top.
+  - If any reply in the chat is the crisis reply, it's not saved, and a saved copy is deleted.
+  - `openChat` restores the turns with no requests and shows a "From <date>. Answers may be out of date…" note (a `Marker`).
+  - Follow-ups save back to the same chat.
+  - Deleting the open chat, or clearing all, starts a new chat.
+- **New `components/chat/recents.tsx`:**
+  - **`SidebarSection`:** a header button with a chevron, `aria-expanded` and `aria-controls`. The body collapses with a smooth grid-rows/opacity transition, is `inert` when collapsed, and doesn't animate with reduced motion.
+  - **`Recents`:**
+    - one-line rows, with the open chat highlighted (`aria-current`);
+    - a "…" button per row (always shown on touch screens) using the shadcn **DropdownMenu** (added with `npx shadcn add dropdown-menu`; Base UI menu: Tab, Enter, Space, arrows, Escape) with Delete;
+    - a header "…" with "Clear all history", both with inline confirmations where Escape cancels;
+    - the empty state and the "Saved only in this browser." note.
+- **Browse by service** (`sidebar-nav.tsx`) uses the same section header; the groups, icons and items are unchanged.
+- **Remembered section state:** `csulb-sidebar-sections`. The early `<head>` script in `app/layout.tsx` sets `data-recents` and `data-browse` on `<html>` before paint, so there's no flash.
+- **New chat** uses `PlusIcon` in the sidebar, the rail and the mobile header.
+- **Mobile drawer** has Recents and Browse by service; opening a chat closes it.
+
+**Did it work?**
+- **New `npm run check:recents`** (Playwright, fake `/api/chat`, no Gemini calls): **all checks pass** on a production build. Covered:
+  - empty state and the note;
+  - save after an answer (with sources), titles, newest first, open chat highlighted;
+  - a follow-up updates the same chat;
+  - reopening shows both Q&As and source chips with **0 API calls**, shows the date note, and doesn't move the chat;
+  - a follow-up in a reopened chat saves to it and moves it to the top; New chat has no date note;
+  - both sections collapse (height 0, `inert`), stay collapsed after a refresh at first paint, and Enter/Space re-expand them;
+  - with both collapsed, the sidebar doesn't scroll;
+  - the "…" menu opens with Enter; Escape closes it and returns focus; the inline delete confirm, Escape-cancel and Delete all work;
+  - Clear all, with its confirm;
+  - crisis chat not saved; a saved chat that gets a crisis reply is removed;
+  - 30-chat cap (oldest dropped);
+  - blocked storage and full storage: answers still work and nothing is saved;
+  - reduced motion is instant; the rail's plus icon;
+  - mobile drawer: both sections, collapsing, and opening a chat closes the drawer.
+- **Other checks:** `npm run check:sidebar` still passes, as do tsc, eslint, build, `check:presets`, `check:copy` and `check:follow-ups`.
+- **Screenshots:** `docs/screenshots/desktop-45-recents-expanded.png`, `-sections-collapsed.png`, `-row-menu-open.png`, `-rail-plus.png`, `mobile-45-drawer.png`.
+
+**Troubleshooting or redirection (if any):**
+1. **With both sections collapsed, the sidebar scrolled and hid the logo and New chat.** The category buttons' hidden screen-reader labels (`sr-only`, absolutely positioned) weren't clipped by the collapsed section, so the sidebar stayed 1361px tall. Same cause as Entry 26. Fixed by making the collapsible body a positioned box; a test now checks the sidebar doesn't scroll.
+2. **Two test-script issues, not app bugs:**
+   - a chat's name also matched its "More options for …" button (fixed with exact names);
+   - "Escape closes the menu" was checked at 200ms while the menu was still animating closed (it closes in about 150ms, and focus returns to the "…" button), so it now waits 400ms.
+
+**Screenshot / commit:** `docs/screenshots/*-45-*`
+
+---
+
 <!-- Copy an entry block above for each new prompt -->

@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
-import { MenuIcon, PencilIcon, SquarePenIcon } from "lucide-react";
+import { HistoryIcon, MenuIcon, PencilIcon, PlusIcon } from "lucide-react";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { Button } from "@/components/ui/button";
+import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker";
 import { Message, MessageContent } from "@/components/ui/message";
 import {
   MessageScroller,
@@ -15,9 +16,11 @@ import {
 } from "@/components/ui/message-scroller";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import type { ChatMessage, ChatResponse, Stage } from "@/lib/rag";
+import { deleteChat, saveChat, titleFor, type SavedChat, type SavedTurn } from "@/lib/chat-history";
 import { AssistantMessage, type AssistantTurn } from "./assistant-message";
 import { ChatInput } from "./chat-input";
 import { CategoryList, SharkTile, Wordmark } from "./sidebar-nav";
+import { Recents } from "./recents";
 import { IconButtonWithTooltip, SidebarToggle, useSidebarOpen } from "./sidebar-toggle";
 import { Welcome } from "./welcome";
 
@@ -30,6 +33,24 @@ const PROJECT_NOTE = "Student class project. Not an official CSULB service.";
 
 let nextId = 0;
 const newId = () => `turn-${++nextId}`;
+const newChatId = () => `chat-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+
+/**
+ * Entry 45: what we save of a conversation in this browser: each question with its finished answer
+ * (exactly as shown: sources, cards, buttons). Questions still loading, stopped, or that failed
+ * aren't saved.
+ */
+function savedTurnsFrom(turns: Turn[]): SavedTurn[] {
+  const saved: SavedTurn[] = [];
+  turns.forEach((t, i) => {
+    const next = turns[i + 1];
+    if (t.role === "user" && next?.role === "assistant" && next.state === "done") {
+      saved.push({ role: "user", content: t.content }, { role: "assistant", question: next.question, response: next.response });
+    }
+  });
+  return saved;
+}
+const hasCrisis = (turns: Turn[]) => turns.some((t) => t.role === "assistant" && t.state === "done" && t.response.crisis);
 
 /** What we send as "history" so follow-ups (like "graduation" after "How do I apply?") make sense. */
 function historyFrom(turns: Turn[]): ChatMessage[] {
@@ -118,6 +139,31 @@ export function ChatApp({ pageCount }: { pageCount: number }) {
   const requestRef = useRef<AbortController | null>(null); // lets Stop cancel the request in flight
   const waiting = turns.some((t) => t.role === "assistant" && t.state === "loading");
   const lastQuestionId = turns.findLast((t) => t.role === "user")?.id;
+  // Entry 45: the conversation's id in "Recents" (null until the first question), and when a
+  // reopened chat was started (shown at the top, since its answers may be out of date).
+  const [chatId, setChatId] = useState<string | null>(null);
+  const chatStartRef = useRef(0);
+  const savedAnswersRef = useRef(0); // how many answers this chat had when it was last saved or opened
+  const [reopenedFrom, setReopenedFrom] = useState<number | null>(null);
+
+  // Save after each finished answer (not on opening a chat, so opening doesn't move it to the top).
+  // Never save a conversation that showed the crisis reply; if a saved one gets one, remove it.
+  useEffect(() => {
+    if (waiting || !chatId) return;
+    if (hasCrisis(turns)) {
+      deleteChat(chatId);
+      return;
+    }
+    const savedTurns = savedTurnsFrom(turns);
+    const answers = savedTurns.length / 2;
+    if (answers === 0 || answers <= savedAnswersRef.current) {
+      savedAnswersRef.current = answers;
+      return;
+    }
+    savedAnswersRef.current = answers;
+    const first = savedTurns[0] as Extract<SavedTurn, { role: "user" }>;
+    saveChat({ id: chatId, title: titleFor(first.content), createdAt: chatStartRef.current, updatedAt: Date.now(), turns: savedTurns });
+  }, [turns, waiting, chatId]);
 
   /** Put text in the question box and move the cursor to the end, ready to edit. */
   function putInBox(text: string) {
@@ -148,6 +194,11 @@ export function ChatApp({ pageCount }: { pageCount: number }) {
     // History is always rebuilt from what's on screen, so stopped or edited questions are never sent.
     const history = historyFrom(turns);
     const answerId = newId();
+    if (!chatId) {
+      setChatId(newChatId());
+      chatStartRef.current = Date.now();
+      savedAnswersRef.current = 0;
+    }
     setTurns((t) => [
       ...t,
       { id: newId(), role: "user", content: question },
@@ -213,6 +264,34 @@ export function ChatApp({ pageCount }: { pageCount: number }) {
     setDraft("");
     setNotice(null);
     setMenuOpen(false);
+    setChatId(null);
+    setReopenedFrom(null);
+    savedAnswersRef.current = 0;
+  }
+
+  // Entry 45: reopen a saved chat exactly as it was (no requests); the student can keep asking.
+  function openChat(chat: SavedChat) {
+    requestRef.current?.abort();
+    requestRef.current = null;
+    setTurns(
+      chat.turns.map((t): Turn =>
+        t.role === "user"
+          ? { id: newId(), role: "user", content: t.content }
+          : { id: newId(), role: "assistant", question: t.question, state: "done", response: t.response },
+      ),
+    );
+    setChatId(chat.id);
+    chatStartRef.current = chat.createdAt;
+    savedAnswersRef.current = chat.turns.length / 2;
+    setReopenedFrom(chat.createdAt);
+    setDraft("");
+    setNotice(null);
+    setMenuOpen(false);
+  }
+
+  // A deleted chat that's open (or "Clear all") goes back to a new chat.
+  function afterDelete(id: string | null) {
+    if (id === null || id === chatId) newChat();
   }
 
   // Entries 43-44: after collapsing or expanding the sidebar, keep keyboard focus on the toggle that's
@@ -264,18 +343,22 @@ export function ChatApp({ pageCount }: { pageCount: number }) {
               onClick={newChat}
               className="h-10 justify-start gap-2 border-sidebar-border bg-transparent px-3 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-sidebar-ring"
             >
-              <SquarePenIcon data-icon="inline-start" className="text-gold" />
+              <PlusIcon data-icon="inline-start" className="text-gold" />
               New chat
             </Button>
           </div>
-          <CategoryList onPick={pickCategory} />
+          {/* Entry 45: Recents (saved in this browser), then Browse by service; both collapsible. */}
+          <div className="flex flex-col gap-6">
+            <Recents idPrefix="desktop" currentId={chatId} onOpen={openChat} onDeleted={afterDelete} />
+            <CategoryList idPrefix="desktop" onPick={pickCategory} />
+          </div>
         </div>
         {/* Collapsed rail (Entry 44): only the shark, the toggle, and New chat as an icon. Invisible
             (and out of the Tab order) while the sidebar is open. */}
         <div className="absolute inset-y-0 left-0 invisible flex w-16 flex-col items-center gap-3 py-6 opacity-0 ease-out sidebar-collapsed:visible sidebar-collapsed:opacity-100 sidebar-animate:transition-[opacity,visibility] sidebar-animate:duration-200">
           <SharkTile />
           <SidebarToggle id="sidebar-toggle-rail" onToggled={focusSidebarToggle} />
-          <IconButtonWithTooltip id="sidebar-new-chat-rail" label="New chat" icon={SquarePenIcon} onClick={newChat} className="text-gold hover:text-gold" />
+          <IconButtonWithTooltip id="sidebar-new-chat-rail" label="New chat" icon={PlusIcon} onClick={newChat} className="text-gold hover:text-gold" />
         </div>
       </aside>
 
@@ -292,7 +375,7 @@ export function ChatApp({ pageCount }: { pageCount: number }) {
                 className="size-11 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground"
                 aria-label="New chat"
               >
-                <SquarePenIcon />
+                <PlusIcon />
               </Button>
             )}
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
@@ -314,7 +397,10 @@ export function ChatApp({ pageCount }: { pageCount: number }) {
                   <SheetDescription className="sr-only">Pick a service to fill in a starter question.</SheetDescription>
                   <Wordmark />
                 </SheetHeader>
-                <CategoryList onPick={pickCategory} />
+                <div className="flex flex-col gap-6">
+                  <Recents idPrefix="mobile" currentId={chatId} onOpen={openChat} onDeleted={afterDelete} />
+                  <CategoryList idPrefix="mobile" onPick={pickCategory} />
+                </div>
               </SheetContent>
             </Sheet>
           </div>
@@ -337,6 +423,17 @@ export function ChatApp({ pageCount }: { pageCount: number }) {
                     aria-live="polite"
                     aria-label="Conversation"
                   >
+                    {/* Entry 45: a reopened chat says when it's from, since answers may be out of date. */}
+                    {reopenedFrom !== null && (
+                      <Marker variant="separator" role="note" className="text-xs">
+                        <MarkerIcon>
+                          <HistoryIcon />
+                        </MarkerIcon>
+                        <MarkerContent>
+                          From {new Date(reopenedFrom).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}. Answers may be out of date; ask again to check current information.
+                        </MarkerContent>
+                      </Marker>
+                    )}
                     {turns.map((turn) => (
                       <MessageScrollerItem key={turn.id} messageId={turn.id} scrollAnchor={turn.role === "user"}>
                         {turn.role === "user" ? (

@@ -25,7 +25,8 @@ export const viewport: Viewport = {
 // before the first paint and marks <html> when it was hidden, so a refresh doesn't flash the sidebar
 // open and then close it (Next.js guide: preventing flash before hydration). try/catch: storage can
 // be blocked (private windows); then the sidebar simply starts open.
-const SIDEBAR_SCRIPT = `(function(){try{if(localStorage.getItem("csulb-sidebar")==="closed")document.documentElement.setAttribute("data-sidebar","closed")}catch(e){}})()`;
+// Entry 45: the same for the collapsible "Recents" and "Browse by service" sections.
+const SIDEBAR_SCRIPT = `(function(){var d=document.documentElement;try{if(localStorage.getItem("csulb-sidebar")==="closed")d.setAttribute("data-sidebar","closed")}catch(e){}try{var s=JSON.parse(localStorage.getItem("csulb-sidebar-sections")||"{}");if(s&&s.recents===false)d.setAttribute("data-recents","collapsed");if(s&&s.browse===false)d.setAttribute("data-browse","collapsed")}catch(e){}})()`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
