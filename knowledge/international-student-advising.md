@@ -2,7 +2,7 @@
 title: "Meet with an Advisor"
 url: https://www.csulb.edu/international/current-students/meet-an-advisor
 category: International Students
-retrieved: 2026-11-22
+retrieved: 2026-11-29
 ---
 
 # Meet with an Advisor
@@ -33,7 +33,7 @@ Drop-in advising is a short 5-10 minute session over Zoom. Advisors are unable t
 -   Wednesdays: 9:30am - 11:30am
 -   Thursdays:  1:30pm - 3:30pm
 
-_Drop in advising will not take place: November 11th, November 17th, November 26th, November 27th_ 
+_Drop in advising will not take place: November 26th, November 27th, November 30th_
 
 _The office is closed during all campus_ [_academic holidays_](https://www.csulb.edu/academic-affairs/academic-affairs-calendar)_._ 
 

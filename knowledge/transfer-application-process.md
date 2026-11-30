@@ -2,7 +2,7 @@
 title: "Transfer Application Process"
 url: https://www.csulb.edu/admissions/transfer-application-process
 category: Enrollment / Registration
-retrieved: 2026-11-22
+retrieved: 2026-11-29
 ---
 
 # Transfer Application Process
@@ -62,7 +62,7 @@ Visit the [Supplemental Application for Transfers website](https://www.csulb.edu
 
 CSULB uses email as the official means of communication. Applicants are required to maintain a current email address on file with the university and to check their email regularly. Please make sure to add CSULB as one of your contacts and to check your SPAM folders. You may check the status of your admissions application at any time by visiting [applicant self-service](https://www.csulb.edu/admissions/applicant-self-service).
 
-Offers of admission are normally made Mid-February through April for Fall admission and in October for Spring admission. All initial offers of admission will be conditional and subject to verification based on official transcripts. Admission offers may be withdrawn if the GPA, completed courses, or course grades are lower than what is reported or if you miss any admission deadlines. Please make sure to report accurate information!
+Offers of admission are normally made in early spring for Fall admission and mid-fall for Spring admission. All initial offers of admission will be conditional and subject to verification based on official transcripts. Admission offers may be withdrawn if the GPA, completed courses, or course grades are lower than what is reported or if you miss any admission deadlines. Please make sure to report accurate information!
 
 ### What If I Am Not Offered Admission To CSULB?
 
@@ -70,7 +70,7 @@ Admission to CSULB remains competitive as CSULB continues to have more qualified
 
 ## Accept Your Admission Offer
 
-Offers of admission are normally made in Mid-February through April for Fall admission and in October for Spring admission. All initial offers of admission will be conditional and subject to verification based on official transcripts.
+Offers of admission are normally made in early spring for Fall admission and mid-fall for Spring admission. All initial offers of admission will be conditional and subject to verification based on official transcripts.
 
 ### Do I need to respond to an acceptance notification?
 
@@ -101,7 +101,7 @@ A **conditional** admission offer means we have reviewed your responses to the S
 You will now be required to submit official college transcripts in order to verify eligibility:
 
 -   **For Fall admission:** Admitted students wishing to accept our offer will need to submit all official transcripts in **March**.
--   **For Spring admission:** Admitted students wishing to accept our offer will need to submit all official transcripts in **October**.
+-   **For Spring admission:** Admitted students wishing to accept our offer will need to submit all official transcripts by **October 31**.
 
 The exact deadline for submission of your documents will have been included in your admission notice.  Admitted students are also encouraged to go to the [MyCSULB Student Center](https://my.csulb.edu/), and follow the instructions to activate their account.  Once logged in, you can navigate to your “To Do List” to review document requests and deadlines.  
 

@@ -37,6 +37,9 @@ type Source = {
   // Drops a line that is only a bolded name (2-3 capitalized words) when the next line is a phone
   // number or email ("**Jane Doe**" above "562.985.1579"). Only turned on for pages that need it.
   dropStaffNameLines?: boolean;
+  // 2026-11-29 refresh: remove the sidebar's dated event teasers (CSULB's events block). They go out
+  // of date in days and can name speakers ("Colloquium: M. Mulligan, ..."). The rest of the sidebar stays.
+  dropSidebarEvents?: boolean;
 };
 
 // The approved sources from the "CSULB Sources" table in our brief, plus the pages we
@@ -204,12 +207,12 @@ const SOURCES: Source[] = [
   // its data, so the app only links to its search page instead.
   { slug: "engineering-student-clubs", title: "Engineering Student Clubs & Organizations", category: "Campus Places", url: "https://www.csulb.edu/hung-family-college-of-engineering/student-clubs-orgs", stripContacts: true },
   { slug: "chhs-student-organizations", title: "Health & Human Services Student Organizations", category: "Campus Places", url: "https://www.csulb.edu/college-of-health-human-services/student-organizations", stripContacts: true },
-  { slug: "business-student-organizations", title: "College of Business Student Organizations", category: "Campus Places", url: "https://www.csulb.edu/college-of-business/student-organizations", stripContacts: true },
+  { slug: "business-student-organizations", title: "College of Business Student Organizations", category: "Campus Places", url: "https://www.csulb.edu/college-of-business/student-organizations", stripContacts: true, dropSidebarEvents: true },
   { slug: "arts-student-organizations", title: "College of the Arts Student Organizations", category: "Campus Places", url: "https://www.csulb.edu/college-of-the-arts/student-organizations", stripContacts: true },
   { slug: "liberal-arts-clubs", title: "College of Liberal Arts Clubs", category: "Campus Places", url: "https://www.csulb.edu/college-of-liberal-arts/discover-cla/clubs", stripContacts: true },
   { slug: "cultural-resource-centers", title: "Student Cultural Resource Centers", category: "Campus Places", url: "https://www.csulb.edu/student-affairs/office-of-belonging-and-inclusion/resource-centers", stripContacts: true },
   { slug: "american-indian-student-organizations", title: "American Indian Student Organizations", category: "Campus Places", url: "https://www.csulb.edu/student-affairs/student-life-development/american-indian-student-organizations", stripContacts: true },
-  { slug: "physics-astronomy-student-organizations", title: "Physics & Astronomy Student Organizations", category: "Campus Places", url: "https://www.csulb.edu/physics-astronomy/student-organizations", stripContacts: true },
+  { slug: "physics-astronomy-student-organizations", title: "Physics & Astronomy Student Organizations", category: "Campus Places", url: "https://www.csulb.edu/physics-astronomy/student-organizations", stripContacts: true, dropSidebarEvents: true },
   { slug: "liberal-studies-student-association", title: "Liberal Studies Student Association (LSSA)", category: "Campus Places", url: "https://www.csulb.edu/college-of-education/liberal-studies/peer-mentors-liberal-studies-student-association-lssa", stripContacts: true },
   // ---- Coverage round B4 (prompt log Entry 40, team-approved list). ----
   // Lost and Found is an office page: its office phone/email and drop-off desk phones are how
@@ -315,7 +318,7 @@ async function download(url: string) {
 }
 
 /** Download one page and turn its main content into Markdown. */
-async function fetchAsMarkdown({ url, morePages = 0, contentSelector = "main", stripContacts = false, dropStaffNameLines = false }: Source) {
+async function fetchAsMarkdown({ url, morePages = 0, contentSelector = "main", stripContacts = false, dropStaffNameLines = false, dropSidebarEvents = false }: Source) {
   const $ = cheerio.load(await download(url));
 
   // "Load More" pages: download each extra batch and add its list entries after ours.
@@ -336,6 +339,7 @@ async function fetchAsMarkdown({ url, morePages = 0, contentSelector = "main", s
   // in a sidebar <aside class="sidebars">, so we add that to the end.
   const main = $(contentSelector).first();
   if (main.length === 0) throw new Error(`no "${contentSelector}" content area found`);
+  if (dropSidebarEvents) $(".block-views-blockgroup-events-block-sidebar-events").remove();
   const sidebarHtml = $("aside.sidebars")
     .toArray()
     .filter((aside) => $(aside).text().trim() !== "") // skip empty sidebars

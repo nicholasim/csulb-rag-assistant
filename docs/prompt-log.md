@@ -2857,4 +2857,43 @@ A separate rerun of #5 passed, so the real baseline is about 16-17 of 40 (see th
 
 ---
 
+## Entry 49 (Source refresh 2026-11-29: what changed, and event sidebars removed from 2 club pages)
+
+**Date:** 2026-11-30
+**Who:**
+**Tool:** Claude Code (VS Code)
+
+**Prompt (summary):**
+> I ran fetch-sources and embeddings. Check the knowledge/ changes: make sure no personal names, emails or phone numbers leaked into contact-stripped pages, summarize what changed on CSULB's side, and run check:coverage and check:presets offline (no live tests).
+>
+> Follow-up: cut the events sidebar when fetching the physics and business club pages, give me the refetch command, confirm the name is gone and nothing else was lost, re-embed, rerun the checks, and add a short prompt-log entry.
+
+**Scope check:** Inside the assignment: a refresh of already-approved pages, plus removing text from two of them. No new sources.
+
+**What the AI did:**
+- **What changed on CSULB's side:** all 151 pages were rechecked; only 4 had new text.
+  - **Transfer Application Process:** offers are now made "in early spring" for Fall (was "Mid-February through April") and "mid-fall" for Spring (was "October"). Spring transcripts are due "by October 31" (was "in October").
+  - **International advising:** the no-drop-in days are now Nov 26, 27 and 30 (was Nov 11, 17, 26 and 27).
+  - **CAPS:** the CARES link is now "Submit a Self-Referral to CARES", a different form.
+  - **Physics & Astronomy clubs:** a new sidebar event, "Colloquium: M. Mulligan, UC Riverside".
+  - No test, preset or code used the old wording.
+- **Leak check on the 29 contact-stripped pages:** no emails or phone numbers. The physics event title did add a person's name (a guest speaker), and the business club page had the same kind of dated event teaser.
+- **Fix (`scripts/fetch-sources.ts`):** a new per-page option, `dropSidebarEvents`, removes CSULB's sidebar events block (`.block-views-blockgroup-events-block-sidebar-events`) before the sidebar is saved. The rest of the sidebar stays. It's on only for those 2 pages.
+- **Refetch:** `ONLY=physics-astronomy-student-organizations,business-student-organizations npm run fetch-sources`, run by the team.
+
+**Did it work?**
+- **The name is gone:** no "Mulligan", "Colloquium" or event links in either page.
+- **Nothing else was lost:** compared with the earlier copies, the only differences are the removed teasers and the retrieved date.
+  - Physics' sidebar was only the event, so its empty "Sidebar" heading went too.
+  - Business keeps "EVENTS AND ORGS" and the Campus Labs text.
+- **The 29 stripped pages:** still no emails or phone numbers.
+- **Embeddings:** 2 sections re-embedded, 760 in all, none out of date.
+- **Offline checks:** check:coverage 152/157, unchanged (the only miss is #7 "How much does it cost to apply?", as before); check:presets 228/228. No live tests run.
+
+**Troubleshooting or redirection (if any):** The academic calendar and Bob Murphy Access Center pages also have event teasers. They're office pages, not contact-stripped, and were left unchanged.
+
+**Screenshot / commit:** none
+
+---
+
 <!-- Copy an entry block above for each new prompt -->

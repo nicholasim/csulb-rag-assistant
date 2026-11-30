@@ -2,7 +2,7 @@
 title: "College of Business Student Organizations"
 url: https://www.csulb.edu/college-of-business/student-organizations
 category: Campus Places
-retrieved: 2026-11-24
+retrieved: 2026-11-30
 ---
 
 # Student Organizations
@@ -30,16 +30,6 @@ COB Organizations for Students
 * * *
 
 ## Sidebar
-
-[
-
-Nov
-
-30
-
-### HR Experience : Bite of Reality Application is open!
-
-](https://www.csulb.edu/college-of-business/event/hr-experience-bite-of-reality-application-open)
 
 ## [EVENTS AND ORGS](https://csulb.campuslabs.com/engage)
 

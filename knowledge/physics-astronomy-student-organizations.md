@@ -2,7 +2,7 @@
 title: "Physics & Astronomy Student Organizations"
 url: https://www.csulb.edu/physics-astronomy/student-organizations
 category: Campus Places
-retrieved: 2026-11-24
+retrieved: 2026-11-30
 ---
 
 # Student Organizations

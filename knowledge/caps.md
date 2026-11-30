@@ -2,7 +2,7 @@
 title: "Counseling and Psychological Services"
 url: https://www.csulb.edu/student-affairs/counseling-and-psychological-services
 category: Wellness & Access
-retrieved: 2026-11-22
+retrieved: 2026-11-29
 ---
 
 ## About CAPS
@@ -33,4 +33,4 @@ The mission of Counseling and Psychological Services (CAPS) is to support our st
 
 _The Crisis Assistance & Resource Education Support (CARES) team helps students navigate challenges, connect with resources, and stay on track academically and personally._
 
-[_Submit a Referral to CARES_](https://cm.maxient.com/reportingform.php?CSULongBeach&layout_id=1)
+[Submit a Self-Referral to CARES](https://cm.maxient.com/reportingform.php?CSULongBeach&layout_id=6)
