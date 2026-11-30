@@ -139,73 +139,88 @@ These come from `docs/requirements-checklist.md`.
 - **Recents is per browser.** On a shared or lab computer, the next person could see the list.
 - **Trademark.** The shark mascots and "LB" are Long Beach State's athletics marks, used for a class project. The site asks search engines not to list it. Confirm with the instructor before any public sharing.
 
-## 5. Presentation (assignment: Deliverable 3)
+## About the project
 
-Copied from `docs/requirements-checklist.md`, with draft notes under each item. Nothing's ticked; we haven't presented yet.
+### The problem
 
-- [ ] **10-12 slides following the suggested flow:**
-  - [ ] 1. The student-service information problem / need
-    - CSULB service info is spread across dozens of department websites, and the navigation is indirect, so it's easy to get lost. Students end up confused and frustrated. They waste time, or they rely on word of mouth, which isn't always right. (Design brief, "Need".)
-  - [ ] 2. Who experiences it and why it matters
-    - The brief names four groups: all students, new students, commuters and international students.
-    - Their questions have real deadlines attached: the add/drop date, paying tuition before getting dropped, the enrollment window, getting an SSN for a campus job.
-    - Getting one of those wrong can mean a missed deadline or a dropped class.
-  - [ ] 3. Current information-finding process and limitations
-    - Right now a student has to find the right office's site and dig through it, one department at a time. The brief's user stories keep saying "so I don't have to search on multiple different places".
-    - Some answers are scattered even within CSULB. In our own testing, the drop deadline appears as two different dates on the same enrollment page. Several pages still show dates that have already passed.
-  - [ ] 4. Success measures for the RAG assistant
-    - From the brief:
-      - accurate answers compared to the official pages;
-      - coverage across all ten core service areas;
-      - reliable handling of unsupported questions;
-      - a test suite of at least 10 cases (simple, ambiguous, unsupported);
-      - clarifying questions when a request is unclear;
-      - 100% of unsupported test questions getting the fallback;
-      - answers that are easy to read;
-      - less time spent looking for info.
-    - We measure all of those with live test sets except the last one. [TODO: how we'd measure time saved]
-  - [ ] 5. Proposed CSULB Services RAG solution
-    - A chat assistant that searches 151 official CSULB pages first, then has Gemini write an answer from only what it found, with a citation on every claim.
-    - If the pages don't answer it, the student gets an honest "not enough information" and the office that can help.
-    - Code double-checks every contact detail and citation before the student sees the answer.
-  - [ ] 6. Users, user experience, and main features
-    - Students open the app, see a welcome message with example questions, and type a question the way they'd say it. Typos and abbreviations are fine.
-    - Answers come with source chips, follow-up suggestions and a copy button.
-    - The sidebar has Recents (saved only in the browser) and "Browse by service", which opens 9 topic pages listing every official page we have.
-    - Unclear questions get a clarifying question. Crisis messages get CAPS contacts immediately.
-  - [ ] 7. CSULB information sources and how the assistant uses them
-    - The brief's approved sources table, plus pages we added to fill gaps: 151 pages from csulb.edu and asicsulb.org, copied word for word, each with the date we last checked it.
-    - Club and student-group pages have contact details stripped. Office pages keep the office's phone and email, but never staff names.
-    - BeachSync is linked, never downloaded.
-    - A list of 42 offices is used only to pick the Who can help card, never as a source for answers.
-    - For each question, the top 8 matching sections (keyword plus meaning search) are the only thing Gemini sees.
-  - [ ] 8. Testing approach, limitations, and key tradeoffs
-    - We run six live test sets and record every run in `docs/test-results*.md`.
-      - Latest: original 42/42, real-student 47/48, community 10/10, clubs 7/7, abbreviations 10/10.
-      - Presets: 222/228 in the full run. The 4 network errors passed on rerun, and the 2 correct fallbacks were replaced.
-    - Offline checks cover coverage (152 of 157), citations, phone formatting, timeouts and the UI.
-    - Tradeoffs:
-      - A cheaper default model (`gemini-3.5-flash-lite`) with a backup for busy times.
-      - Strict grounding means more fallbacks, but fewer made-up answers.
-      - Clubs are link-only because BeachSync can't be downloaded.
-    - Limitations: see "Known limitations" above.
-  - [ ] 9. Expected value and success measures
-    - One place to ask instead of dozens of department sites, with a source link on every answer so students can double-check it.
-    - At about $0.0035 per question, $5 covers about 1,400 student questions (checklist, Gemini API cost).
-    - Unsupported questions fell back in the latest runs: 3 of 3 in the original set and 6 of 6 in the real-student set. [TODO: time saved per student, if the team wants a number]
-  - [ ] 10. Live prototype demonstration
-    - [TODO: team]
-  - [ ] 11. Limitations and what production deployment would require
-    - **Production note (Entry 45):** real chat history across devices would need student accounts and server storage with a retention and privacy policy. Recents is deliberately browser-only.
-    - **Production note (Entry 34):** a full club directory would need an official data feed from Student Life & Development. BeachSync (csulb.campuslabs.com, run by Campus Labs) doesn't allow automated access to its data (its robots.txt disallows `/engage/api/`). For now the assistant only links to BeachSync's search page.
-    - Pages need regular re-fetching, since CSULB edits them (our last refresh changed 4 pages, including transfer admission dates).
-    - The athletics marks would need permission, or would have to be replaced.
-  - [ ] 12. Final recommendation / next steps
-    - [TODO: team] (our recommendation)
-    - Not built yet, and listed in the checklist as future work: student experiences and reviews. They conflict with our official-sources-only rule.
-- [ ] **12-15 minute presentation.** [TODO: team]
-- [ ] **3-5 minute live prototype demo**, showing an answer with sources, a clarifying question, a fallback, and an error case. [TODO: team]
-- [ ] **Every team member speaks meaningfully.** [TODO: team]
-- [ ] **Presented as a product or consulting team to university decision-makers**, not as students reporting to a professor. [TODO: team]
-- [ ] **Team can explain each major component in plain language** (knowledge base, small talk, retrieval, spelling correction, fallback, Gemini prompt, contact check).
-  - "How it works" above is the short version. The longer plain-language explanations are in the prompt log entries. [TODO: team, who explains what]
+CSULB's service information is spread across dozens of department websites. Each one is organized its own way, and the navigation is indirect, so it's easy to get lost. Students end up confused and frustrated. Some give up and ask a friend, and word of mouth isn't always right.
+
+### Who it affects and why it matters
+
+Pretty much every student runs into this at some point. New students are trying to find orientation and get settled. Commuters need parking and shuttle info. International students are figuring out a whole new system, like how to get a Social Security number so they can work on campus.
+
+A lot of these questions come with a deadline: the add/drop date, paying tuition before you get dropped from your classes, your enrollment window. Get one wrong and it can cost you a class.
+
+### How students find information today, and what's wrong with it
+
+Right now you have to figure out which office handles your question, find their site, and dig through it. If the answer touches two offices, you do that twice.
+
+Even the official pages don't always agree with themselves. The enrollment page lists two different dates for the Spring 2027 drop deadline, Feb. 3 in one table and Feb. 2 in another. Some pages still show dates that have already passed. So even a student who finds the right page can walk away with the wrong answer.
+
+### How we measure success
+
+We hold the assistant to a few things. Answers have to match the official pages. It has to cover all ten core service areas. Every unsupported question should get the fallback instead of a guess, and when a question is unclear it should ask what you mean. Answers should be easy to read.
+
+All of that gets checked with live test sets, each with expected facts that the test script looks for. The other goal is saving students time: one place to ask instead of a hunt across department sites. We haven't measured that directly.
+
+### Our solution
+
+The assistant searches 151 official CSULB pages first. Then Gemini writes an answer using only the sections it found, and every claim gets a citation you can click. If the pages don't answer the question, you get an honest "I do not have enough information in the provided CSULB sources." and the office that can help.
+
+Code checks the answer before you see it. Every email, phone number and link has to appear in the sources. And when one citation points to several pages, only the pages that actually support that text stay cited.
+
+### Users and main features
+
+It's built for students. You open the app, see a few example questions, and type yours however you'd normally say it. Typos and abbreviations are fine. You get an answer with source chips, a couple of follow-up questions you could ask next, and a copy button.
+
+If you'd rather browse, "Browse by service" in the sidebar opens topic pages that list every official page we have on each subject. Your chats show up under Recents, saved only in your browser. The full list is in [What it does](#what-it-does).
+
+### Where the information comes from and how the assistant uses it
+
+Everything comes from official CSULB pages (csulb.edu and asicsulb.org). They started with the approved sources table in our design brief, plus pages the team approved later to fill gaps. There are 151 of them, copied word for word, and each one shows the date we last checked it.
+
+Club and student-group pages have emails, phone numbers and staff contact lines stripped out before they're saved. Office pages keep the office's own phone and email, but never staff names. BeachSync, where most club listings live, is only linked, never downloaded.
+
+There's also a list of 42 campus offices. It's only used to pick the Who can help card, never as a source for answers. For each question, the top 8 matching sections are the only thing Gemini gets to see.
+
+### How we tested it, and the tradeoffs we made
+
+We keep six live test sets and record every run in `docs/test-results*.md`. The latest runs:
+
+- the original set: 42 of 42;
+- the real-student set, with messy wording: 47 of 48;
+- community questions 10 of 10, club and gaming questions 7 of 7, abbreviation questions 10 of 10;
+- the preset questions: 222 of 228 in the full run.
+
+Four of those six preset misses were network errors after the laptop went to sleep, and they passed on rerun. The other two fell back correctly because our pages don't answer them, so we swapped in questions the pages do answer, and both passed.
+
+There are offline checks too. In 152 of 157 coverage questions, the expected page makes it into the top 8 sections Gemini sees. Others cover citations, phone formatting, timeouts and the UI.
+
+We made some tradeoffs along the way. Answers come from a cheaper model, `gemini-3.5-flash-lite`, and `gemini-3.8-flash` steps in when it's busy. The grounding rules are strict on purpose, so the assistant says "I don't know" more often than a looser one would, but it doesn't make things up. Clubs got the short end: since we can't download BeachSync's data, most club questions end with a link to its search page.
+
+### Expected value
+
+Students get one place to ask, and every answer links back to the official page so they can double-check it. Unsupported questions fell back in the latest runs, 3 of 3 in the original set and 6 of 6 in the real-student set, so students aren't handed made-up answers.
+
+It's cheap to run, too: about $0.0035 per question, so $5 covers about 1,400 student questions.
+
+### Limitations and what a real launch would need
+
+The everyday limits are listed under [Known limitations](#known-limitations). A real launch would need more than this class project has.
+
+- Real chat history across devices would need student accounts and server storage with a retention and privacy policy. Recents is deliberately browser-only.
+- A full club directory would need an official data feed from Student Life & Development. BeachSync (csulb.campuslabs.com, run by Campus Labs) doesn't allow automated access to its data (its robots.txt disallows `/engage/api/`). For now the assistant only links to BeachSync's search page.
+- The pages need re-fetching on a regular schedule, since CSULB edits them. Our last refresh changed 4 pages, including the transfer admission dates.
+- The shark mascots and "LB" are Long Beach State's athletics marks. We'd need permission to use them, or we'd have to replace them.
+
+### Recommendation and next steps
+
+We'd start with a small pilot alongside the offices that get these questions most, like Enrollment Services, Financial Aid, Parking, Student Health and CAPS. They're also the people best placed to tell us when an answer is off.
+
+Before that, CSULB should officially approve the source list. Right now it's the list our team approved: the brief's sources table, plus pages we signed off on before downloading them.
+
+Keeping the pages current matters most. Today someone runs `npm run fetch-sources` by hand and reads `git diff knowledge/` to see what changed. That should become an automatic weekly refresh, with a person reviewing the changes before they go live. Our 11/29 refresh alone changed 4 pages.
+
+We'd also want a proper accessibility review. So far we've only checked it ourselves: keyboard navigation, screen-reader labels, color contrast and reduced motion.
+
+Student accounts should only be added if CSULB wants chat history across devices. Until then, Recents stays in the browser and no chat history lives on a server. If clubs matter, the next step is the official data feed from Student Life & Development.
