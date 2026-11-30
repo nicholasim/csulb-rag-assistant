@@ -1,36 +1,211 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CSULB Services Assistant
 
-## Getting Started
+A chat assistant for CSULB students. You ask a question about a campus service (parking, financial aid, registration, health, clubs and so on) and it answers using only official CSULB web pages, with a link to every page it used. If our pages don't cover something, it says so instead of guessing, and points you to the office that can help.
 
-First, run the development server:
+**Live app:** https://csulb-rag-assistant.vercel.app/
+
+> Student class project (IS300 capstone). Not an official CSULB service.
+
+## What it does
+
+- **Answers with sources.** Every answer has numbered citations. Click a source chip and you see the exact passage plus a link to the csulb.edu page.
+- **Asks when it's not sure what you mean.** "How do I apply?" could be admission, scholarships, graduation or financial aid, so it asks which one.
+- **Admits when it doesn't know.** You get the exact sentence "I do not have enough information in the provided CSULB sources." It usually also shows a **Who can help** card with the right office's name, page, and its phone or email when we've verified them. Off-campus questions get example questions instead. There's also a "Request this topic" button, which logs only the question text.
+- **Crisis messages skip everything else.** They get a fixed reply with CAPS crisis contacts from the CAPS page, plus 911 and the 988 Lifeline. No AI is involved.
+- **Handles messy typing.** Small typos get fixed for searching, but only toward words on our pages, and real English words are left alone. Common student abbreviations like "cs", "finaid", "srwc" and "rec center" are expanded for search.
+- **Club search.** Club questions get answered from the college and department club pages we have, plus a button that opens a matching search on BeachSync (we only link to it, we never download it).
+- **Topic pages.** "Browse by service" in the sidebar opens 9 categories with 38 subtopics. Each subtopic page lists the office that can help, every official page we have on it (with the date we last checked it), and questions you can click to start a chat. No AI writes anything on these pages.
+- **Recents.** Your chats are saved in your own browser only (at most 30). Nothing goes to a server. You can delete one or clear them all.
+- **Collapsible sidebar** on desktop. It folds into a thin icon rail and remembers your choice. Mobile gets a menu drawer instead.
+- **Phone numbers** always show as "(562) 985-4101", and tapping one calls it.
+- **Copy button** copies the answer as plain text with its sources listed underneath.
+- **Progress steps** while you wait, like "Searching 151 CSULB pages…" then "Reading 8 matching sections…".
+- **Follow-up suggestions**, a Stop button, editing your last question, and friendly errors with a "Try again" button. Questions are capped at 500 characters.
+
+## How it works
+
+1. **The knowledge base.** We downloaded 151 official CSULB pages (csulb.edu and asicsulb.org) and saved them word for word as text files in `knowledge/`. They're split into 760 sections. Club and student-group pages get emails, phone numbers and staff contact lines stripped out before saving. A separate list of 42 campus offices lives in `lib/data/directory.json`; it's only used for the Who can help card, never as a source for answers.
+2. **Quick checks first.** Crisis words get the crisis reply right away. "hi" and "thanks" get a canned reply. Typos get fixed for searching.
+3. **Rewriting the question.** A small Gemini call turns your wording into 1 to 3 clean search queries ("how much $$ to park for the whole yr" becomes something about semester parking permit prices). It strips out IDs, emails and phone numbers first. The built-in preset questions skip this step.
+4. **Finding the right sections.** Two searches run side by side. One matches keywords (BM25). The other matches meaning, using embeddings we built ahead of time. The results get merged and the top 8 sections move on. If nothing scores well enough, you get the fallback without any AI call.
+5. **Writing the answer.** Gemini gets only those 8 sections and a strict set of rules: use only these sources, cite them, copy contact details exactly, show both dates when sources disagree, no medical, legal or financial advice, and fall back if the sources don't really answer it.
+6. **Checking the answer.** Every email, phone number and link in the answer has to appear in the sections Gemini was shown. Anything that doesn't gets removed. Then, when one citation points to several pages, only the pages that actually support that text stay cited.
+
+## Tech stack
+
+- Next.js 16.4.6 (App Router), React 19.3.0, TypeScript, Tailwind CSS 4.3.3, shadcn components
+- Gemini API through `@google/genai`: `gemini-3.5-flash-lite` answers by default, `gemini-3.8-flash` steps in when it's busy, and `gemini-embedding-001` handles meaning search
+- cheerio and turndown to download pages and turn them into Markdown
+- Playwright for the browser checks
+- Hosted on Vercel
+
+## Running it locally
+
+You'll need Node and a Gemini API key.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Make a file called `.env.local` in the project root:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+GEMINI_API_KEY=your-key-here
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+That file is in `.gitignore`, so it never gets committed. Keep it that way. The key is only read on the server, inside the API route, and it's never logged or sent to the browser. You can also set `GEMINI_MODEL`, `GEMINI_BACKUP_MODEL`, `GEMINI_REWRITE_MODEL` or `GEMINI_EMBEDDING_MODEL` if you want different models.
 
-## Learn More
+```bash
+npm run dev       # http://localhost:3000
+```
 
-To learn more about Next.js, take a look at the following resources:
+For a production build: `npm run build`, then `npm run start`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### npm scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**Running the app:** `dev`, `build`, `start`, `lint`
 
-## Deploy on Vercel
+**Live tests** (these call Gemini, so they cost a little):
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `npm run test:questions` runs a question set against a running app.
+  - `TESTS_FILE` picks the set; the default is `tests/test-questions.json`.
+  - `RESULTS_FILE` says where the results table goes.
+  - `ONLY=3,7` runs just those tests, and `APP_URL` points at the app.
+  - Other sets are `tests/student-questions.json`, `tests/preset-questions.json`, `tests/community-questions.json`, `tests/club-and-gaming-questions.json` and `tests/abbreviation-questions.json`.
+- `npm run test:stop-edit` checks that stop and edit keep the chat history right.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Offline checks** (no Gemini calls): `check:presets`, `check:coverage`, `check:follow-ups`, `check:timeouts`, `check:stream`, `check:copy`, `check:phone`, `check:test-rules`, `check:topics`
+
+**Browser checks** (Playwright, with fake replies): `check:sidebar`, `check:recents`, `check:topics-ui`. These need the app running.
+
+**Tools:**
+
+- `npm run explain -- "your question"` shows how a question was searched (rewrites, keyword matches, meaning matches) without writing an answer.
+- `screenshots` takes the screenshots.
+- `english-words` builds the word list for the spelling fixer.
+
+## Refreshing the sources
+
+CSULB edits its pages, so re-download them before a demo:
+
+```bash
+npm run fetch-sources                            # all pages
+ONLY=caps,parking-permit-information npm run fetch-sources   # just some
+```
+
+Then look at `git diff knowledge/` to see what CSULB changed, and rebuild the meaning-search data:
+
+```bash
+npm run embeddings
+```
+
+It only re-embeds sections whose text changed. Run `npm run check:coverage` and `npm run check:presets` afterward. The fetch script also re-checks the office list and tells you if an office's description no longer matches its page. It never touches BeachSync, whose robots.txt disallows `/engage/api/`.
+
+## Where things stand
+
+| What | Number | Where it's from |
+|---|---|---|
+| Official pages in the knowledge base | 151 (760 sections) | `knowledge/` |
+| Offices for the Who can help card | 42 | `lib/data/directory.json` |
+| Topic pages | 9 categories, 38 subtopics | `npm run check:topics` |
+| Original test set | 42 of 42 passed (11/29/2026) | `docs/test-results.md` |
+| Real-student set (messy wording) | 47 of 48 passed (11/29/2026) | `docs/test-results-students.md` |
+| Community questions | 10 of 10 (11/29/2026) | `docs/test-results-community.md` |
+| Club and gaming questions | 7 of 7 (11/29/2026) | `docs/test-results-clubs.md` |
+| Abbreviation and "best" questions | 10 of 10 (11/29/2026) | `docs/test-results-abbreviations.md` |
+| Preset questions (every clickable question in the app) | 222 of 228 in the full run (11/29/2026) | `docs/test-results-presets.md` |
+| Expected page reaches the top 8 sent to Gemini | 152 of 157 questions (4 have no approved page) | `npm run check:coverage` |
+| Cost | about $0.0035 per question | prompt log, Entry 23 |
+
+About the presets: the 6 misses in that run are explained in Entry 47 of the prompt log. Four were network errors after the laptop went to sleep, and they passed on rerun. The other two fell back correctly because our pages don't answer them, so they were swapped for questions the pages do answer, and both passed.
+
+The one real-student miss was #31, "did my FAFSA go through", a known wording case. The cost figure comes from a full live run of about 135 questions that cost about $0.48.
+
+## Known limitations
+
+These come from `docs/requirements-checklist.md`.
+
+- **Conflicting dates.** The enrollment page lists two different dates for the Spring 2027 drop deadline (Feb. 3 and Feb. 2). The prompt says to show both, but Gemini doesn't always do it.
+- **Scores can't tell an unsupported question from an answerable one.** Keyword and meaning scores overlap, so the no-AI cutoff only catches near-empty matches. Gemini's grounding rules do most of the work there.
+- **The crisis check is keyword matching.** Indirect wording can slip past it. Those messages still go through the normal flow. It also catches false alarms like "financial crisis", which is the safe direction.
+- **Pages go stale.** Some pages still show dates that have passed, like the cultural graduation celebration pages. The assistant repeats dates the way the page states them.
+- **Some things just aren't in our sources.** Library building hours live on a separate booking site. The course catalog blocks scripted downloads, so only Engineering majors (including CS) have major-specific requirements. The Writing Center page doesn't say where the center is.
+- **Clubs.** Our pages only list some clubs. BeachSync listings are written by student organizations, and we only link to its search page.
+- **Who can help isn't always specific.** When no office matches well, it shows Dean of Students instead of guessing.
+- **Gemini can be busy.** A 503 shows "Gemini is busy, try again", even on the paid tier. Every question finishes within about 28 seconds, either with an answer or a friendly error.
+- **Follow-up suggestions** match a page Gemini was shown, but that page doesn't always state the specific fact.
+- **Names** in a question can still reach the search queries. IDs, SSNs, emails and phone numbers get stripped by code, but names depend on the rewrite prompt.
+- **ALL CAPS words are never spell-corrected**, so "PARKNG PERMIT" won't get fixed.
+- **Recents is per browser.** On a shared or lab computer, the next person could see the list.
+- **Trademark.** The shark mascots and "LB" are Long Beach State's athletics marks, used for a class project. The site asks search engines not to list it. Confirm with the instructor before any public sharing.
+
+## 5. Presentation (assignment: Deliverable 3)
+
+Copied from `docs/requirements-checklist.md`, with draft notes under each item. Nothing's ticked; we haven't presented yet.
+
+- [ ] **10-12 slides following the suggested flow:**
+  - [ ] 1. The student-service information problem / need
+    - CSULB service info is spread across dozens of department websites, and the navigation is indirect, so it's easy to get lost. Students end up confused and frustrated. They waste time, or they rely on word of mouth, which isn't always right. (Design brief, "Need".)
+  - [ ] 2. Who experiences it and why it matters
+    - The brief names four groups: all students, new students, commuters and international students.
+    - Their questions have real deadlines attached: the add/drop date, paying tuition before getting dropped, the enrollment window, getting an SSN for a campus job.
+    - Getting one of those wrong can mean a missed deadline or a dropped class.
+  - [ ] 3. Current information-finding process and limitations
+    - Right now a student has to find the right office's site and dig through it, one department at a time. The brief's user stories keep saying "so I don't have to search on multiple different places".
+    - Some answers are scattered even within CSULB. In our own testing, the drop deadline appears as two different dates on the same enrollment page. Several pages still show dates that have already passed.
+  - [ ] 4. Success measures for the RAG assistant
+    - From the brief:
+      - accurate answers compared to the official pages;
+      - coverage across all ten core service areas;
+      - reliable handling of unsupported questions;
+      - a test suite of at least 10 cases (simple, ambiguous, unsupported);
+      - clarifying questions when a request is unclear;
+      - 100% of unsupported test questions getting the fallback;
+      - answers that are easy to read;
+      - less time spent looking for info.
+    - We measure all of those with live test sets except the last one. [TODO: how we'd measure time saved]
+  - [ ] 5. Proposed CSULB Services RAG solution
+    - A chat assistant that searches 151 official CSULB pages first, then has Gemini write an answer from only what it found, with a citation on every claim.
+    - If the pages don't answer it, the student gets an honest "not enough information" and the office that can help.
+    - Code double-checks every contact detail and citation before the student sees the answer.
+  - [ ] 6. Users, user experience, and main features
+    - Students open the app, see a welcome message with example questions, and type a question the way they'd say it. Typos and abbreviations are fine.
+    - Answers come with source chips, follow-up suggestions and a copy button.
+    - The sidebar has Recents (saved only in the browser) and "Browse by service", which opens 9 topic pages listing every official page we have.
+    - Unclear questions get a clarifying question. Crisis messages get CAPS contacts immediately.
+  - [ ] 7. CSULB information sources and how the assistant uses them
+    - The brief's approved sources table, plus pages we added to fill gaps: 151 pages from csulb.edu and asicsulb.org, copied word for word, each with the date we last checked it.
+    - Club and student-group pages have contact details stripped. Office pages keep the office's phone and email, but never staff names.
+    - BeachSync is linked, never downloaded.
+    - A list of 42 offices is used only to pick the Who can help card, never as a source for answers.
+    - For each question, the top 8 matching sections (keyword plus meaning search) are the only thing Gemini sees.
+  - [ ] 8. Testing approach, limitations, and key tradeoffs
+    - We run six live test sets and record every run in `docs/test-results*.md`.
+      - Latest: original 42/42, real-student 47/48, community 10/10, clubs 7/7, abbreviations 10/10.
+      - Presets: 222/228 in the full run. The 4 network errors passed on rerun, and the 2 correct fallbacks were replaced.
+    - Offline checks cover coverage (152 of 157), citations, phone formatting, timeouts and the UI.
+    - Tradeoffs:
+      - A cheaper default model (`gemini-3.5-flash-lite`) with a backup for busy times.
+      - Strict grounding means more fallbacks, but fewer made-up answers.
+      - Clubs are link-only because BeachSync can't be downloaded.
+    - Limitations: see "Known limitations" above.
+  - [ ] 9. Expected value and success measures
+    - One place to ask instead of dozens of department sites, with a source link on every answer so students can double-check it.
+    - At about $0.0035 per question, $5 covers about 1,400 student questions (checklist, Gemini API cost).
+    - Unsupported questions fell back in the latest runs: 3 of 3 in the original set and 6 of 6 in the real-student set. [TODO: time saved per student, if the team wants a number]
+  - [ ] 10. Live prototype demonstration
+    - [TODO: team]
+  - [ ] 11. Limitations and what production deployment would require
+    - **Production note (Entry 45):** real chat history across devices would need student accounts and server storage with a retention and privacy policy. Recents is deliberately browser-only.
+    - **Production note (Entry 34):** a full club directory would need an official data feed from Student Life & Development. BeachSync (csulb.campuslabs.com, run by Campus Labs) doesn't allow automated access to its data (its robots.txt disallows `/engage/api/`). For now the assistant only links to BeachSync's search page.
+    - Pages need regular re-fetching, since CSULB edits them (our last refresh changed 4 pages, including transfer admission dates).
+    - The athletics marks would need permission, or would have to be replaced.
+  - [ ] 12. Final recommendation / next steps
+    - [TODO: team] (our recommendation)
+    - Not built yet, and listed in the checklist as future work: student experiences and reviews. They conflict with our official-sources-only rule.
+- [ ] **12-15 minute presentation.** [TODO: team]
+- [ ] **3-5 minute live prototype demo**, showing an answer with sources, a clarifying question, a fallback, and an error case. [TODO: team]
+- [ ] **Every team member speaks meaningfully.** [TODO: team]
+- [ ] **Presented as a product or consulting team to university decision-makers**, not as students reporting to a professor. [TODO: team]
+- [ ] **Team can explain each major component in plain language** (knowledge base, small talk, retrieval, spelling correction, fallback, Gemini prompt, contact check).
+  - "How it works" above is the short version. The longer plain-language explanations are in the prompt log entries. [TODO: team, who explains what]
