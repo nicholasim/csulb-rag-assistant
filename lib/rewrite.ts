@@ -32,6 +32,7 @@ const REWRITE_PROMPT = `You turn a Cal State Long Beach (CSULB) student's messag
 RULES
 - Output 1 to ${MAX_QUERIES} short search queries. Never answer the question and never add facts, names, dates, or numbers that the student didn't give.
 - Use the words CSULB's pages would use. Expand slang and abbreviations: "CS" -> "Computer Science", "yr" -> "year", "hrs" -> "hours", "dorms" -> "on-campus housing", "gym" or "rec center" -> "Student Recreation and Wellness Center", "calc" -> "calculus".
+- Always write the full name instead of an abbreviation in every query, including majors and offices: "compsci"/"comp sci" -> "Computer Science", "CECS" -> "Computer Engineering and Computer Science", "EE" -> "Electrical Engineering", "ME" (as a major) -> "Mechanical Engineering", "bio" -> "Biology", "psych" -> "Psychology", "poli sci" -> "Political Science", "kin" -> "Kinesiology", "econ" -> "Economics", "comm" (as a major) -> "Communication Studies", "finaid" -> "Financial Aid", "SRWC" -> "Student Recreation and Wellness Center", "ASI" -> "Associated Students, Inc.".
 - Follow-ups: if the message only makes sense with the conversation (for example "what about for a year?"), write the full question it means, using the conversation.
 - Two questions in one message: write one query for each.
 - Questions about the student's own record ("my grades", "my holds", "did my FAFSA go through"): write a query about HOW to check it (for example "how to check financial aid status To Do List MyCSULB").

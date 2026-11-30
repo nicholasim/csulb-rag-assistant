@@ -41,7 +41,7 @@ export function beachSyncSearch(rawTerm: unknown, question: string, avoidNames: 
 // Words that say nothing about the topic ("is there a ... club for ... students").
 const FILLER = /(?<![\p{L}'])(i'm|im|i've|i'd|is|are|there|any|anything|a|an|and|or|the|some|for|about|on|in|at|of|with|me|my|we|our|us|you|how|what|where|when|which|who|do|does|did|can|could|should|would|will|to|get|find|join|joining|start|starting|involved|here|campus|csulb|cal|state|long|beach|students?|majors?|people|i|good|cool|fun|other|related|clubs?|organi[sz]ations?|orgs?|societ(?:y|ies)|associations?|groups?|communit(?:y|ies)|cultures?|cultural|heritage|identity)(?![\p{L}'])/giu;
 // Entry 37: words that alone are never a useful club search (they come from office and page names).
-const GENERIC = /(?<![\p{L}'])(life|development|students?|centers?|centres?|offices?|resources?|services?|programs?|affairs|campus|communit(?:y|ies)|cultures?|cultural|and|of|the|for|clubs?|organi[sz]ations?|orgs?|groups?|csulb|university)(?![\p{L}'])/giu;
+const GENERIC = /(?<![\p{L}'])(me|you|i|life|development|students?|centers?|centres?|offices?|resources?|services?|programs?|affairs|campus|communit(?:y|ies)|cultures?|cultural|and|of|the|for|clubs?|organi[sz]ations?|orgs?|groups?|csulb|university)(?![\p{L}'])/giu;
 const stripFiller = (s: string) => s.replace(FILLER, " ").replace(/\s+/g, " ").trim();
 
 /** True if nothing but generic words is left ("life and development", "student resources"). */
@@ -81,8 +81,29 @@ export function topicFromQuestion(question: string) {
 }
 
 /** Keep only letters, numbers, spaces and hyphens, at most 3 words and 40 characters. */
+// Entry 46: BeachSync searches club names and descriptions, so use full names, not abbreviations.
+// "EE"/"ME" only in capitals ("me" is a normal word).
+const ABBREVIATIONS: [RegExp, string][] = [
+  [/\bcomp\.?\s*sci\b/gi, "computer science"],
+  [/\bcs\b/gi, "computer science"],
+  [/\bcecs\b/gi, "computer engineering computer science"],
+  [/\bpoli\.?\s+sci\b/gi, "political science"],
+  [/\bbio\b/gi, "biology"],
+  [/\bpsych\b/gi, "psychology"],
+  [/\bkin\b/gi, "kinesiology"],
+  [/\becon\b/gi, "economics"],
+  [/\bcomm\b/gi, "communication"],
+  [/\bEE\b/g, "electrical engineering"],
+  [/\bME\b/g, "mechanical engineering"],
+];
+// Words that describe what the student wants from a club, not what the club is about
+// ("cs projects" -> "computer science").
+const PURPOSE_WORDS = /\b(projects?|experiences?|opportunit(y|ies)|help|best|good|great|stuff|things?|activities)\b/gi;
+
 function cleanTerm(raw: string) {
-  return raw
+  const expanded = ABBREVIATIONS.reduce((text, [re, full]) => text.replace(re, full), raw);
+  const withoutPurpose = expanded.replace(PURPOSE_WORDS, " ").replace(/\s+/g, " ").trim();
+  return (withoutPurpose.replace(/[^\p{L}\p{N}]/gu, "").length >= 2 ? withoutPurpose : expanded)
     .replace(/[^\p{L}\p{N}\s-]/gu, " ")
     .replace(/\b(clubs?|organi[sz]ations?|orgs?)\b/gi, " ") // "chess club" -> "chess": the search is already for clubs
     .replace(/\s+/g, " ")

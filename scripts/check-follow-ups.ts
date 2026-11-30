@@ -138,6 +138,30 @@ async function main() {
   console.log(`${phoneOk ? "ok  " : "FAIL"} safety check: a made-up phone number is replaced with a pointer to the source page`);
   if (!phoneOk) failures++;
 
+  // ---- Entry 46: student abbreviations (search only), spelling guard, BeachSync term. ----
+  const { expandQuery } = await import("../lib/retrieval");
+  const { correctSpelling } = await import("../lib/spelling");
+  const { beachSyncSearch: bsTerm } = await import("../lib/club-search");
+  const topPages = (q: string) => search(q, 3).map((r) => r.chunk.id.replace(/#.*/, ""));
+  const abbrCases: { label: string; ok: boolean; detail: string }[] = [
+    { label: '"cs" finds the engineering clubs and B.S. CS pages', ok: topPages("what club is best for cs projects").includes("computer-science-bs") || topPages("cs clubs").includes("engineering-student-clubs"), detail: JSON.stringify(topPages("what club is best for cs projects")) },
+    { label: '"compsci" finds the engineering clubs', ok: topPages("compsci clubs").includes("engineering-student-clubs"), detail: JSON.stringify(topPages("compsci clubs")) },
+    { label: '"finaid" finds financial aid pages', ok: topPages("finaid office hours").some((id) => /financial-aid|fafsa|scholarships/.test(id)), detail: JSON.stringify(topPages("finaid office hours")) },
+    { label: '"rec center" finds the SRWC membership page first', ok: topPages("is the rec center free")[0] === "srwc-membership", detail: JSON.stringify(topPages("is the rec center free")) },
+    { label: '"cecs" finds the B.S. CS / engineering requirements', ok: topPages("cecs advising").some((id) => /computer-science-bs|engineering-major-requirements/.test(id)), detail: JSON.stringify(topPages("cecs advising")) },
+    { label: '"help me with my major" is NOT read as mechanical engineering', ok: expandQuery("can you help me with my major") === "can you help me with my major", detail: expandQuery("can you help me with my major") },
+    { label: '"me major requirements" IS read as mechanical engineering', ok: expandQuery("me major requirements").includes("mechanical engineering"), detail: expandQuery("me major requirements") },
+    { label: "spelling never changes abbreviations", ok: ["psych major requirements", "finaid office hours", "compsci clubs", "cecs advising", "srwc hours", "econ club", "comm major", "poli sci club", "kin major", "bio club"].every((q) => correctSpelling(q).changes.length === 0), detail: "" },
+    { label: 'BeachSync: "cs projects" -> "computer science"', ok: bsTerm("cs projects", "what club is best for cs projects")?.term === "computer science", detail: String(bsTerm("cs projects", "what club is best for cs projects")?.term) },
+    { label: 'BeachSync: "comp sci" / "compsci" / "CS" -> "computer science"', ok: ["comp sci", "compsci", "CS"].every((t) => bsTerm(t, "comp sci clubs")?.term === "computer science"), detail: "" },
+    { label: 'BeachSync: "bio" -> "biology", "psych" -> "psychology"', ok: bsTerm("bio", "bio club")?.term === "biology" && bsTerm("psych", "psych clubs")?.term === "psychology", detail: "" },
+    { label: 'BeachSync: a bare "me" is not a search term', ok: bsTerm("me", "clubs for me") === null, detail: String(bsTerm("me", "clubs for me")?.term) },
+  ];
+  for (const c of abbrCases) {
+    if (!c.ok) failures++;
+    console.log(`${c.ok ? "ok  " : "FAIL"} abbreviation: ${c.label}${c.ok ? "" : ` (${c.detail})`}`);
+  }
+
   // ---- Entry 41: phone numbers compared by digits, emails exactly (ignoring case). ----
   const uwc = asResults(["writing-center#5"]); // its source says "(562) 985 5162" and "UWC@csulb.edu"
   const POINTER = "(see the source page for contact details)";

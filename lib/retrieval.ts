@@ -67,6 +67,15 @@ export const SYNONYMS: Record<string, string[]> = {
   lgbtq: ["queer"],
   black: ["african"], // matches "Pan-African"
   gaming: ["game", "video"], // Entry 38: "gaming clubs" -> the Video Game Development Association section
+  // Entry 46: student abbreviations (search hints only). Each was checked against our pages and kept
+  // only if it helps; bio, psych, kin, comm, econ were left out (no pages about those majors, and
+  // expanding them pulled up unrelated pages). Two-word and ambiguous ones are in PHRASE_SHORTCUTS.
+  cs: ["computer", "science"],
+  compsci: ["computer", "science"],
+  cec: ["computer", "engineering", "science"], // "CECS" after plural trimming
+  finaid: ["financial", "aid"],
+  srwc: ["recreation", "wellness"],
+  asi: ["associated"],
 };
 
 /** Turn text into a list of search words: lowercase, no punctuation, no stop words. */
@@ -170,6 +179,14 @@ const PHRASE_SHORTCUTS: { when: RegExp[]; add: string }[] = [
     when: [/\b(fafsa|cadaa|dream act|financial aid|aid application)\b/i, /\b(go(ne)? through|went through|status|receiv\w*|process\w*|submitted|pending|approved)\b/i],
     add: "pending to do list",
   },
+  // Entry 46: two-word abbreviations, and short ones that are also normal English ("me"). "EE"/"ME"
+  // expand only in capitals, or right before a major/class/club word ("me major"), so "help me"
+  // never becomes mechanical engineering.
+  { when: [/\bcomp\.?\s+sci\b/i], add: "computer science" },
+  { when: [/\bpoli\.?\s+sci\b/i], add: "political science" },
+  { when: [/\brec\s+cent(er|re)\b/i], add: "recreation wellness center" },
+  { when: [/\bEE\b|\bee\s+(majors?|class(es)?|clubs?|students?|department|program|requirements?|advising|degree|courses?)\b/], add: "electrical engineering" },
+  { when: [/\bME\b|\bme\s+(majors?|class(es)?|clubs?|students?|department|program|requirements?|advising|degree|courses?)\b/], add: "mechanical engineering" },
 ];
 
 /** The question plus any shortcut search words that apply to it. */

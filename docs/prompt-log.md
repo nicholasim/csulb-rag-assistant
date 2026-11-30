@@ -2688,4 +2688,59 @@ A separate rerun of #5 passed, so the real baseline is about 16-17 of 40 (see th
 
 ---
 
+## Entry 46 ("best club for cs projects": the "best" rule, student abbreviations)
+
+**Date:** 2026-11-29
+**Who:**
+**Tool:** Claude Code (VS Code)
+
+**Prompt (summary):**
+> Bug: "what club is best for cs projects" fell back, but the "computer science" version answered, and the BeachSync term was "cs projects". Plan first and find the cause.
+> - Trace the "cs" question through spelling, rewrite, keyword and meaning search.
+> - Add common student abbreviations as search-only synonyms (checked against our pages; short words like "me" only expanded next to "major"/"club"/…).
+> - The spelling step must never change them; the BeachSync term uses the full name; the rewrite must expand abbreviations.
+>
+> Then: build fixes 0-4 (0 = the "best" rule; 3 also drops generic words like "projects"). "Best professor" and "easiest class" must still fall back. Run the full regression plus live abbreviation tests, and show anything worse before fixing it.
+
+**Scope check:** Inside the assignment: a prompt rule, search-only synonyms, a spelling guard, and the BeachSync term. No new sources.
+
+**What the AI did:**
+- **Root cause, found first:** the abbreviation wasn't it. For "what club is best for cs projects", spelling kept "cs", the rewrite expanded it ("Computer Science clubs student organizations"), keyword search led with the engineering clubs page (20.0; cutoff 3.0), meaning search agreed, and VGDA and ACM were among the 8 sections shown.
+  - Running the whole pipeline 3 times: "best … cs projects" fell back 1/3, "best … computer science projects" **2/3**, and "what clubs are there for cs projects" 0/3.
+  - So the trigger is **"best"**: the prompt rule "opinions or rankings (best professor) → fallback".
+- **Fix 0 (`lib/gemini.ts`):** the fallback rule now covers opinions or rankings of people or things the sources don't describe ("best professor", "easiest class", "hardest major"). A new line: "best" questions about options the sources DO describe → an answer that lists the matching options, each described by its source, and says the sources don't rank them.
+- **Fix 1 (`lib/retrieval.ts`, search only):** each abbreviation was checked against our pages with the rewrite off.
+  - **Kept:** `cs`, `compsci`, `cecs`, `finaid`, `srwc` and `asi` as synonyms; "comp sci", "poli sci" and "rec center" as phrase shortcuts; "EE" and "ME" only in capitals, or before major/class/club/student/department/program/requirements/advising/degree/course.
+  - **Left out:** bio, psych, kin, comm and econ (there are no pages about those majors, and expanding them pulled up unrelated pages).
+- **Fix 2 (`lib/spelling.ts`):** all of these abbreviations are on the never-correct list.
+- **Fix 3 (`lib/club-search.ts`):** the BeachSync term expands abbreviations ("cs" / "comp sci" / "compsci" → "computer science", "bio" → "biology", "psych" → "psychology", …; "EE"/"ME" only in capitals) and drops purpose words ("projects", "experience", "help", "best", …). A bare "me" never becomes a search.
+- **Fix 4 (`lib/rewrite.ts`):** "always write the full name instead of an abbreviation in every query", with examples.
+- **Tests:**
+  - 12 offline cases in `scripts/check-follow-ups.ts`; "help me with my major" is **not** read as mechanical engineering;
+  - new `tests/abbreviation-questions.json` (10 live questions, including "best professor" and "easiest GE class").
+
+**Did it work?**
+- **Offline:** all checks pass; coverage is unchanged (152).
+- **Live abbreviation tests, 3 rounds: 28/30.**
+  - The 4 CS versions answered every time (listing AI Research, Cybersecurity, Embedded Applications Technology Society, Google Developer Student Club, VGDA…), with the BeachSync term "computer science";
+  - "bio club" fell back with "biology"; "rec center" and "finaid" passed;
+  - "best professor" and "easiest GE class" still fell back 3/3.
+- **Full regression:**
+
+  | Set | Before | Now |
+  |---|---|---|
+  | Presets (22) | 22/22 | 22/22 |
+  | Original (42) | 40/42 | **42/42** |
+  | Student (48) | 48/48 | **46/48** (#6, #34) |
+  | Club and community (17) | 17/17 | 17/17 |
+
+**Troubleshooting or redirection (if any):** not fixed yet; waiting for the team.
+1. **Student #34 "best pizza near campus" got worse because of fix 0.** It failed 2 of 3 times: once it answered with an on-campus place ("Pizza Forno on the HHS1 Lawn…, but they do not rank the options or describe off-campus pizza places"), and once it fell back as a CSULB question (Beach Shops card) instead of off-topic. The new "best" rule pulls it toward campus dining. A possible fix: say in the rule that places near or off campus still fall back as not about CSULB.
+2. **Student #6 (transcripts)** failed 2 of 3 times: once with no mention of Parchment, and once as a full fallback. It failed before (Entry 39), and nothing in this change applies to its wording, so it looks like Gemini's variation, but the full fallback is new.
+3. **"psych major requirements"** failed 2 of 3 times on the test's own wording. Neither answer invented requirements: one said "Our sources do not list the specific course requirements for the major", and the other gave cited steps for checking requirements (the What-if Report, ATLAS advising). The test pattern wanted "psychology" in the same sentence as "do not list". A possible test change: pass any answer that doesn't list specific psychology courses or units.
+
+**Screenshot / commit:** none
+
+---
+
 <!-- Copy an entry block above for each new prompt -->

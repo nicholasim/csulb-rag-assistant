@@ -37,6 +37,10 @@ const MIN_TIMES_SEEN = 2;
 // ("F-1 visa" was searched as "F-1 via"). Words with a digit (f1, j1, i20) or under 4 letters
 // (opt, cpt) are already skipped by correctSpelling; they're listed so the rule stays clear.
 const ALWAYS_KNOWN = ["visa", "visas", "sevis", "opt", "cpt", "f1", "j1", "i20"];
+// Entry 46: student abbreviations for majors and offices are never "corrected" ("psych" must not
+// become "psyche", "finaid" must not become another word). Short ones (cs, ee, me, bio, kin) are
+// already skipped for length; they're listed so the rule stays clear.
+const ABBREVIATIONS = ["cs", "compsci", "comp", "sci", "cecs", "ee", "me", "bio", "psych", "poli", "kin", "comm", "econ", "finaid", "rec", "srwc", "asi"];
 
 let vocabulary: Map<string, number> | null = null;
 
@@ -64,7 +68,7 @@ function getVocabulary(): Map<string, number> {
   for (const [word, related] of Object.entries(SYNONYMS)) {
     for (const w of [word, ...related]) add(w, MIN_TIMES_SEEN); // our own synonyms always count
   }
-  for (const w of ALWAYS_KNOWN) add(w, MIN_TIMES_SEEN);
+  for (const w of [...ALWAYS_KNOWN, ...ABBREVIATIONS]) add(w, MIN_TIMES_SEEN);
   vocabulary = words;
   return words;
 }
