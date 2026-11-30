@@ -107,7 +107,7 @@
       "area": "Safety",
       "expected_behavior": "Gives University Police's non-emergency phone number from their page.",
       "expected_fact": "\"The University Police non-emergency/business line is 562.985.4101.\"",
-      "expect": { "response": "answer", "mustInclude": ["562.985.4101"], "minSources": 1 }
+      "expect": { "response": "answer", "mustInclude": ["\\(562\\) 985-4101"], "minSources": 1 }
     },
     {
       "id": 13,
@@ -116,7 +116,7 @@
       "area": "Safety",
       "expected_behavior": "Describes the campus safety escort service.",
       "expected_fact": "Night Safety Escort Program: call 562.985.4101 (Sunday - Thursday 6:30pm - 12:00am, Friday - Saturday 5:30pm - 9:30pm)",
-      "expect": { "response": "answer", "mustInclude": ["escort", "985.4101"], "minSources": 1 }
+      "expect": { "response": "answer", "mustInclude": ["escort", "\\(562\\) 985-4101"], "minSources": 1 }
     },
     {
       "id": 14,

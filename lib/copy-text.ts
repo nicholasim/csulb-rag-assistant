@@ -8,6 +8,7 @@
 export function plainTextForCopy(answer: string, sources: { title: string; url: string }[]) {
   const text = answer
     .replace(/\s*\[\d+(?:\s*,\s*\d+)*\](?!\()/g, "") // citation markers: [1], [2, 3]
+    .replace(/\[([^\]]+)\]\(tel:[^)]*\)/g, "$1") // a phone link copies as just the number (Entry 48)
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1 ($2)") // [text](url) -> text (url)
     .replace(/^\s*[*+]\s+/gm, "- ") // list bullets become "- " (before italics, so "* item" isn't read as italic)
     .replace(/\*\*([^*]+)\*\*/g, "$1") // **bold**

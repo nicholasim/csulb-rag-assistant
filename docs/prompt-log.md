@@ -2809,4 +2809,52 @@ A separate rerun of #5 passed, so the real baseline is about 16-17 of 40 (see th
 
 ---
 
+## Entry 48 (Phone numbers shown as "(562) 985-4101")
+
+**Date:** 2026-11-29
+**Who:**
+**Tool:** Claude Code (VS Code)
+
+**Prompt (summary):**
+> Display change, plan first with the scope check: show every phone number as "(562) 985-4101" instead of "562.985.4101" or "562 985 4101".
+> - Covers the "Who can help" cards, topic pages, and numbers in Gemini's answers. Format when displaying; don't change the knowledge files or `directory.json`.
+> - In answers, reformat after the contact safety check, so it still compares the original digits.
+> - Only real 10-digit US numbers (optional +1) are reformatted. Dates, prices, room numbers, 988 and "74-17-41" are left alone.
+> - tel: links stay digits only (tel:+15629854101), and the copy button copies the new format.
+> - Update tests that expect the old format, add unit cases, run the offline checks, then test 5 phone questions plus the crisis test live.
+
+**Scope check:** Inside the assignment: a display-only change. No new sources, and no change to search, the prompt, the knowledge files or `directory.json`.
+
+**What the AI did:**
+- **New `lib/phone.ts`:**
+  - `formatPhone` reformats only numbers with separators, where the area code and exchange start with 2–9 and nothing touches either end. A bare "1234567890", "985-5555" or "2026-2027" is not a phone number to it.
+  - `telHref` gives `tel:+1` plus the digits.
+  - `formatPhonesInAnswer` formats answer text and link text, rewrites tel: addresses, and never touches other link addresses or URLs.
+- **`lib/rag.ts`:** formatting is the **last** step, after `removeUnverifiedDetails`, `keepSupportedCitations` and `citeOncePerParagraph`. So the checks still see Gemini's original text.
+- **`WhoCanHelp`** (chat answers and topic pages) shows the formatted number and links to `tel:+1…`. Before, the link had no +1.
+- **`lib/copy-text.ts`:** a phone link copies as just "(562) 985-4101", not "(562) 985-4101 (tel:…)".
+- **Tests:**
+  - **New `npm run check:phone`** (31 cases): the 4 source formats plus +1 and 1- are formatted; $259, "Feb. 3, 2027", 988, "74-17-41", 7-digit numbers, room numbers, dates and URLs are unchanged; a made-up number is still removed before formatting.
+  - **`check:copy`:** one tel-link case.
+  - **Student tests #12 and #13** expected "562.985.4101" and now expect "(562) 985-4101". Each `expected_fact` still quotes the source as written.
+- **Not changed:** the crisis reply (`lib/crisis.ts`) is fixed text that never goes through answer formatting, so it keeps the CAPS page's own "562-985-4001", which is checked word for word against the page. Chats already saved in Recents keep their old format.
+
+**Did it work?**
+- **Offline:** check:phone, check:copy, check:follow-ups, check:presets (228/228), tsc, eslint and build all pass.
+- **Live (6 questions):**
+  - Writing Center "(562) 985-5162", Student Health "(562) 985-4771", CAPS "(562) 985-4001", parking citation "(562) 985-4146": all PASS.
+  - **Crisis reply unchanged:** PASS ("562-985-4001", "Text BEACH to 74-17-41", **988**).
+  - **Student #7, #12 and #13** (writing center, police non-emergency, night escort): 3/3, showing "(562) 985-5162" and "(562) 985-4101".
+- **Topic pages:** the cards show "(562) 985-5471" (Financial Aid), "(562) 985-4771" (Student Health) and "(562) 985-4001" (CAPS), with links `tel:+1562985…`. The dotted form is only in the page's hidden data for the card, not in visible text.
+
+**Troubleshooting or redirection (if any):**
+- **"What is the phone number for financial aid?" fell back on the first run, then passed on a rerun** with "(562) 985-5471". A fallback happens before formatting, so this isn't from the change.
+  - The cause is retrieval: none of our financial-aid pages contain that number. It appears only on other pages (scholarships, tuition payments, permission to add…), so search doesn't always bring it up.
+  - "How do I contact the Financial Aid office?" answered with Beach Central and the contact page, with no number.
+  - **Not fixed; for the team to decide.**
+
+**Screenshot / commit:** none
+
+---
+
 <!-- Copy an entry block above for each new prompt -->

@@ -20,6 +20,7 @@ import { MAX_QUESTION_LENGTH } from "./limits";
 import { correctSpelling } from "./spelling";
 import { detectSmallTalk, smallTalkReply } from "./small-talk";
 import { crisisReply, isCrisisMessage } from "./crisis";
+import { formatPhonesInAnswer } from "./phone";
 import { officeAt, OFFICES } from "./directory";
 import { EXAMPLE_QUESTIONS } from "./categories";
 import { TOPIC_QUESTIONS } from "./topics";
@@ -693,7 +694,8 @@ export async function answerQuestion(rawQuestion: unknown, rawHistory: unknown =
   // Renumber the citations 1, 2, 3 (one number per web page), then build one chip per page.
   // Then keep one citation per paragraph or list.
   const { text: renumbered, chunksForNumber } = renumberCitations(checked, results);
-  const answer = citeOncePerParagraph(renumbered);
+  // Entry 48: phone numbers shown as "(562) 985-4101", last, so the checks above saw the original text.
+  const answer = formatPhonesInAnswer(citeOncePerParagraph(renumbered));
   const sources = [...chunksForNumber.entries()].map(([id, chunks]) => ({
     id,
     title: chunks[0].title,

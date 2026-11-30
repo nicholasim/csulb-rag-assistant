@@ -32,6 +32,7 @@ check("whole copied text matches", got === expected, got === expected ? "" : `\n
 check("no [n] citation markers left", !/\[\d+(\s*,\s*\d+)*\]/.test(got));
 check("no Markdown symbols left", !/\*\*|\]\(/.test(got));
 check("inline link keeps its address", got.includes("Parking Portal (https://csulb.t2hosted.com/)"));
+check("a phone link copies as just the number (Entry 48)", plainTextForCopy("Call [(562) 985-4101](tel:+15629854101) [1].", []) === "Call (562) 985-4101.");
 check("no sources means no Sources list", plainTextForCopy("Hello [1].", []) === "Hello.");
 
 if (failures) {

@@ -11,6 +11,7 @@ import type { ChatResponse, Stage } from "@/lib/rag";
 import { cn } from "@/lib/utils";
 import { CHIPS_START_MS, ENTER_STEP_MS, enterDelay } from "@/lib/enter";
 import { plainTextForCopy } from "@/lib/copy-text";
+import { formatPhone, telHref } from "@/lib/phone";
 import type { HelpOffice } from "@/lib/help-office";
 import type { BeachSyncSearch } from "@/lib/club-search";
 import { AnswerText } from "./answer-text";
@@ -448,9 +449,9 @@ export function WhoCanHelp({ office, heading: Heading = "h3" }: { office: Pick<H
       {(office.phone || office.email) && (
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {office.phone && (
-            <a href={`tel:${office.phone.replace(/[^\d+]/g, "")}`} className="flex max-w-full items-center gap-1.5 underline underline-offset-4">
+            <a href={telHref(office.phone)} className="flex max-w-full items-center gap-1.5 underline underline-offset-4">
               <PhoneIcon aria-hidden className="size-3.5 shrink-0" />
-              <span className={WRAP}>{office.phone}</span>
+              <span className={WRAP}>{formatPhone(office.phone)}</span>
             </a>
           )}
           {office.email && (
