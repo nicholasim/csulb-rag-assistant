@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
+import { createContext, use, useCallback, useEffect, useEffectEvent, useRef, useState, type ReactNode, type RefObject } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { HistoryIcon, MenuIcon, PencilIcon, PlusIcon } from "lucide-react";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { Button } from "@/components/ui/button";
@@ -130,7 +131,38 @@ async function fetchAnswer(
   }
 }
 
-export function ChatApp({ pageCount }: { pageCount: number }) {
+/**
+ * Entry 47: the app shell (sidebar, mobile header and drawer) lives in the layout, so it and the
+ * conversation survive moving between the chat ("/") and the topic pages ("/topics/…"). The chat
+ * screen itself (ChatView) reads everything it needs from this context.
+ */
+type ChatContextValue = {
+  pageCount: number;
+  turns: Turn[];
+  draft: string;
+  setDraft: (value: string) => void;
+  notice: string | null;
+  setNotice: (value: string | null) => void;
+  waiting: boolean;
+  lastQuestionId: string | undefined;
+  reopenedFrom: number | null;
+  textareaRef: RefObject<HTMLTextAreaElement | null>;
+  ask: (question: string) => void;
+  retry: (turn: AssistantTurn) => void;
+  stop: () => void;
+  editQuestion: (turn: UserTurn) => void;
+  startChat: (question: string) => void; // a new chat that asks this question (topic pages)
+};
+const ChatContext = createContext<ChatContextValue | null>(null);
+export function useChat() {
+  const value = use(ChatContext);
+  if (!value) throw new Error("useChat must be used inside AppShell");
+  return value;
+}
+
+export function AppShell({ pageCount, children }: { pageCount: number; children: ReactNode }) {
+  const router = useRouter();
+  const pathname = usePathname();
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -188,22 +220,23 @@ export function ChatApp({ pageCount }: { pageCount: number }) {
     return finished;
   }
 
-  async function ask(rawQuestion: string) {
+  async function ask(rawQuestion: string, { fresh = false }: { fresh?: boolean } = {}) {
     const question = rawQuestion.trim();
-    if (!question || waiting) return;
+    if (!question || (waiting && !fresh)) return;
     // History is always rebuilt from what's on screen, so stopped or edited questions are never sent.
-    const history = historyFrom(turns);
+    // A fresh chat (Entry 47) starts with none, whatever was on screen a moment ago.
+    const history = fresh ? [] : historyFrom(turns);
     const answerId = newId();
-    if (!chatId) {
+    if (!chatId || fresh) {
       setChatId(newChatId());
       chatStartRef.current = Date.now();
       savedAnswersRef.current = 0;
     }
-    setTurns((t) => [
-      ...t,
+    const added: Turn[] = [
       { id: newId(), role: "user", content: question },
       { id: answerId, role: "assistant", question, state: "loading" },
-    ]);
+    ];
+    setTurns((t) => (fresh ? added : [...t, ...added]));
     setDraft("");
     setNotice(null);
     const finished = await request(answerId, question, history);
@@ -267,6 +300,14 @@ export function ChatApp({ pageCount }: { pageCount: number }) {
     setChatId(null);
     setReopenedFrom(null);
     savedAnswersRef.current = 0;
+    if (pathname !== "/") router.push("/", { transitionTypes: ["nav-back"] });
+  }
+
+  // Entry 47: a question clicked on a topic page starts a new chat with it ("fresh": no history
+  // from the chat that was open, and a new Recents entry).
+  function startChat(question: string) {
+    newChat();
+    void ask(question, { fresh: true });
   }
 
   // Entry 45: reopen a saved chat exactly as it was (no requests); the student can keep asking.
@@ -287,6 +328,7 @@ export function ChatApp({ pageCount }: { pageCount: number }) {
     setDraft("");
     setNotice(null);
     setMenuOpen(false);
+    if (pathname !== "/") router.push("/", { transitionTypes: ["nav-back"] });
   }
 
   // A deleted chat that's open (or "Clear all") goes back to a new chat.
@@ -310,11 +352,6 @@ export function ChatApp({ pageCount }: { pageCount: number }) {
   }, []);
   const sidebarOpen = useSidebarOpen();
 
-  // Sidebar category: put its starter question in the box so the student can edit or send it.
-  function pickCategory(starter: string) {
-    setMenuOpen(false);
-    putInBox(starter);
-  }
 
   return (
     <div className="flex h-dvh overflow-x-hidden bg-background">
@@ -350,7 +387,7 @@ export function ChatApp({ pageCount }: { pageCount: number }) {
           {/* Entry 45: Recents (saved in this browser), then Browse by service; both collapsible. */}
           <div className="flex flex-col gap-6">
             <Recents idPrefix="desktop" currentId={chatId} onOpen={openChat} onDeleted={afterDelete} />
-            <CategoryList idPrefix="desktop" onPick={pickCategory} />
+            <CategoryList idPrefix="desktop" />
           </div>
         </div>
         {/* Collapsed rail (Entry 44): only the shark, the toggle, and New chat as an icon. Invisible
@@ -394,19 +431,31 @@ export function ChatApp({ pageCount }: { pageCount: number }) {
               <SheetContent side="left" className="w-80 gap-6 overflow-y-auto border-sidebar-border bg-sidebar p-4 text-sidebar-foreground">
                 <SheetHeader className="p-1">
                   <SheetTitle className="sr-only">Browse services</SheetTitle>
-                  <SheetDescription className="sr-only">Pick a service to fill in a starter question.</SheetDescription>
+                  <SheetDescription className="sr-only">Your recent chats, and topics to browse.</SheetDescription>
                   <Wordmark />
                 </SheetHeader>
                 <div className="flex flex-col gap-6">
                   <Recents idPrefix="mobile" currentId={chatId} onOpen={openChat} onDeleted={afterDelete} />
-                  <CategoryList idPrefix="mobile" onPick={pickCategory} />
+                  <CategoryList idPrefix="mobile" onNavigate={() => setMenuOpen(false)} />
                 </div>
               </SheetContent>
             </Sheet>
           </div>
         </header>
 
-        <main className="flex min-h-0 flex-1 flex-col">
+        <ChatContext value={{ pageCount, turns, draft, setDraft, notice, setNotice, waiting, lastQuestionId, reopenedFrom, textareaRef, ask, retry, stop, editQuestion, startChat }}>
+          <main className="flex min-h-0 flex-1 flex-col">{children}</main>
+        </ChatContext>
+      </div>
+    </div>
+  );
+}
+
+/** The chat screen (the "/" page, Entry 47): the welcome screen or the conversation, and the question box. */
+export function ChatView() {
+  const { pageCount, turns, draft, setDraft, notice, setNotice, waiting, lastQuestionId, reopenedFrom, textareaRef, ask, retry, stop, editQuestion } = useChat();
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
           {turns.length === 0 ? (
             <div className="relative min-h-0 flex-1 overflow-y-auto">
               <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
@@ -502,8 +551,6 @@ export function ChatApp({ pageCount }: { pageCount: number }) {
               </p>
             </div>
           </div>
-        </main>
-      </div>
     </div>
   );
 }

@@ -1,27 +1,2584 @@
 {
-  "about": "Permanent tests for every preset question the app offers as a button: the 22 sidebar starters in lib/categories.ts (the welcome-screen examples and the example buttons after greetings and off-topic fallbacks are a subset of these). A preset must ALWAYS be answered from our sources, never fall back (Entry 20). `npm run check:presets` (offline) fails if a preset in lib/categories.ts is missing here. Run live with: TESTS_FILE=tests/preset-questions.json RESULTS_FILE=docs/test-results-presets.md npm run test:questions (the app must be running). Patterns are case-insensitive regular expressions, checked against the answer text plus the titles of its source chips.",
+  "about": "Permanent tests for every preset question the app shows as a button: the welcome examples (lib/categories.ts) and every question on the topic pages (lib/topics.ts, Entry 47). A preset must ALWAYS be answered from our sources, never fall back. Questions kept from the old sidebar keep their stricter checks; new ones require an answer with at least one source. Run with: TESTS_FILE=tests/preset-questions.json RESULTS_FILE=docs/test-results-presets.md npm run test:questions",
   "tests": [
-    { "id": 1, "question": "When is the add/drop deadline for spring?", "type": "preset", "area": "Enrollment / Registration", "expected_behavior": "Answers from Key Dates and Deadlines (both listed dates, per our conflict rule).", "expect": { "response": "answer", "mustInclude": ["Key Dates", "Feb(\\.|ruary)"], "minSources": 1 } },
-    { "id": 2, "question": "How do I check my financial aid status?", "type": "preset", "area": "Financial Aid", "expected_behavior": "Answers from the MyCSULB financial aid page: the To Do List in the Student Center first (same checks as original test #4).", "expect": { "response": "answer", "mustInclude": ["Financial Aid", "To[\\s-]+Do\\s+List", "Student\\s+Center"], "mustComeBefore": ["To[\\s-]+Do\\s+List", "\\bSAP\\b|Satisfactory Academic Progress"], "minSources": 1 } },
-    { "id": 3, "question": "How do I pay my tuition fees online?", "type": "preset", "area": "Tuition / Payments", "expected_behavior": "Answers from the Student Financial Services How-To Guides (Make a Payment).", "expect": { "response": "answer", "mustInclude": ["How-To Guides", "payment"], "minSources": 1 } },
-    { "id": 4, "question": "Where do I find the advising center for my major?", "type": "preset", "area": "Academic Advising", "expected_behavior": "Answers from Academic Advising at CSULB.", "expect": { "response": "answer", "mustInclude": ["Academic Advising"], "minSources": 1 } },
-    { "id": 5, "question": "How do I change my major?", "type": "preset", "area": "Majors & Academics", "expected_behavior": "Answers from Change of Major (Undergraduates).", "expect": { "response": "answer", "mustInclude": ["Change of Major"], "minSources": 1 } },
-    { "id": 6, "question": "How do I book a Writing Center appointment?", "type": "preset", "area": "Tutoring & Writing", "expected_behavior": "Answers from the University Writing Center page (Beach Connect).", "expect": { "response": "answer", "mustInclude": ["Writing Center", "Beach Connect"], "minSources": 1 } },
-    { "id": 7, "question": "How much is a semester student parking permit?", "type": "preset", "area": "Parking & Transportation", "expected_behavior": "Gives the semester price from the Permit Fee Schedule.", "expect": { "response": "answer", "mustInclude": ["\\$259"], "minSources": 1 } },
-    { "id": 8, "question": "What building does the code ECS stand for?", "type": "preset", "area": "Campus Maps", "expected_behavior": "Answers from Building Names & Codes (replaced the old campus-map preset, which no source answered well).", "expect": { "response": "answer", "mustInclude": ["Engineering and Computer Science", "Building Names"], "minSources": 1 } },
-    { "id": 9, "question": "What is the Horn Center?", "type": "preset", "area": "Campus Places", "expected_behavior": "Answers from the Horn Center page.", "expect": { "response": "answer", "mustInclude": ["Horn Center", "study|computer"], "minSources": 1 } },
-    { "id": 10, "question": "How do I apply for on-campus housing?", "type": "preset", "area": "Housing", "expected_behavior": "Answers from Apply for Housing (Housing Portal).", "expect": { "response": "answer", "mustInclude": ["Apply for Housing", "Housing Portal|application"], "minSources": 1 } },
-    { "id": 11, "question": "Where can I get help with my resume?", "type": "preset", "area": "Career Development Center", "expected_behavior": "Points to the Career Development Center.", "expect": { "response": "answer", "mustInclude": ["Career Development Center"], "minSources": 1 } },
-    { "id": 12, "question": "Where can I study late at night?", "type": "preset", "area": "Library", "expected_behavior": "Answers from Study & Seating Spaces (ASI After-Hours Study Center).", "expect": { "response": "answer", "mustInclude": ["Study & Seating Spaces"], "minSources": 1 } },
-    { "id": 13, "question": "What are the Technology Help Desk hours?", "type": "preset", "area": "Technology Help Desk", "expected_behavior": "Gives the Technology Help Desk hours.", "expect": { "response": "answer", "mustInclude": ["Information Technology", "a\\.?m\\.?"], "minSources": 1 } },
-    { "id": 14, "question": "What services does Student Health Services offer?", "type": "preset", "area": "Student Health Services", "expected_behavior": "Lists services from Available Health Services.", "expect": { "response": "answer", "mustInclude": ["Available Health Services"], "minSources": 1 } },
-    { "id": 15, "question": "Is counseling free for students?", "type": "preset", "area": "Wellness & Access", "expected_behavior": "Answers from the CAPS page: free for enrolled students.", "expect": { "response": "answer", "mustInclude": ["CAPS", "free"], "minSources": 1 } },
-    { "id": 16, "question": "Can I get a safety escort at night?", "type": "preset", "area": "Safety", "expected_behavior": "Answers from the Night Safety Escort Program page.", "expect": { "response": "answer", "mustInclude": ["Night Safety Escort"], "minSources": 1 } },
-    { "id": 17, "question": "Is the rec center free for students?", "type": "preset", "area": "Recreation", "expected_behavior": "Answers from SRWC Membership (ASI Recreation).", "expect": { "response": "answer", "mustInclude": ["SRWC Membership"], "minSources": 1 } },
-    { "id": 18, "question": "Where can I eat on campus?", "type": "preset", "area": "Food Services", "expected_behavior": "Answers from Eat and Shop.", "expect": { "response": "answer", "mustInclude": ["Eat and Shop"], "minSources": 1 } },
-    { "id": 19, "question": "Where can I get help if I can't afford food?", "type": "preset", "area": "Basic Student Support", "expected_behavior": "Points to Basic Needs and the Beach Pantry.", "expect": { "response": "answer", "mustInclude": ["Basic Needs", "Pantry"], "minSources": 1 } },
-    { "id": 20, "question": "Who are the international student advisors?", "type": "preset", "area": "International Students", "expected_behavior": "Names the three International Student Advisors.", "expect": { "response": "answer", "mustInclude": ["Castor", "Guzman", "Garris"], "minSources": 1 } },
-    { "id": 21, "question": "How does Day 1 Textbook Access work?", "type": "preset", "area": "Bookstore", "expected_behavior": "Answers from the Day 1 Textbook Access page.", "expect": { "response": "answer", "mustInclude": ["Day 1 Textbook Access", "automatically|opt"], "minSources": 1 } },
-    { "id": 22, "question": "How do I sign up for SOAR orientation?", "type": "preset", "area": "Orientation", "expected_behavior": "Answers from the SOAR page (reservation in SSO).", "expect": { "response": "answer", "mustInclude": ["SOAR", "reservation|sign up|register"], "minSources": 1 } }
+    {
+      "id": 1,
+      "question": "How much is a semester student parking permit?",
+      "type": "preset",
+      "area": "Welcome example",
+      "expected_behavior": "Gives the semester price from the Permit Fee Schedule.",
+      "expect": {
+        "response": "answer",
+        "mustInclude": [
+          "\\$259"
+        ],
+        "minSources": 1
+      }
+    },
+    {
+      "id": 2,
+      "question": "Who are the international student advisors?",
+      "type": "preset",
+      "area": "Welcome example",
+      "expected_behavior": "Names the three International Student Advisors.",
+      "expect": {
+        "response": "answer",
+        "mustInclude": [
+          "Castor",
+          "Guzman",
+          "Garris"
+        ],
+        "minSources": 1
+      }
+    },
+    {
+      "id": 3,
+      "question": "How does Day 1 Textbook Access work?",
+      "type": "preset",
+      "area": "Welcome example",
+      "expected_behavior": "Answers from the Day 1 Textbook Access page.",
+      "expect": {
+        "response": "answer",
+        "mustInclude": [
+          "Day 1 Textbook Access",
+          "automatically|opt"
+        ],
+        "minSources": 1
+      }
+    },
+    {
+      "id": 4,
+      "question": "How do I sign up for SOAR orientation?",
+      "type": "preset",
+      "area": "Welcome example",
+      "expected_behavior": "Answers from the SOAR page (reservation in SSO).",
+      "expect": {
+        "response": "answer",
+        "mustInclude": [
+          "SOAR",
+          "reservation|sign up|register"
+        ],
+        "minSources": 1
+      }
+    },
+    {
+      "id": 5,
+      "question": "When is the add/drop deadline for spring?",
+      "type": "preset",
+      "area": "Welcome example",
+      "expected_behavior": "Answers from Key Dates and Deadlines (both listed dates, per our conflict rule).",
+      "expect": {
+        "response": "answer",
+        "mustInclude": [
+          "Key Dates",
+          "Feb(\\.|ruary)"
+        ],
+        "minSources": 1
+      }
+    },
+    {
+      "id": 6,
+      "question": "What are the Technology Help Desk hours?",
+      "type": "preset",
+      "area": "Welcome example",
+      "expected_behavior": "Gives the Technology Help Desk hours.",
+      "expect": {
+        "response": "answer",
+        "mustInclude": [
+          "Information Technology",
+          "a\\.?m\\.?"
+        ],
+        "minSources": 1
+      }
+    },
+    {
+      "id": 7,
+      "question": "How do I add a class after the semester starts?",
+      "type": "preset",
+      "area": "Academics > Registration & Classes",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 8,
+      "question": "How does waitlisting work?",
+      "type": "preset",
+      "area": "Academics > Registration & Classes",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 9,
+      "question": "How many units can I take in a semester?",
+      "type": "preset",
+      "area": "Academics > Registration & Classes",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 10,
+      "question": "How do I drop a class?",
+      "type": "preset",
+      "area": "Academics > Registration & Classes",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 11,
+      "question": "Can I repeat a course to improve my grade?",
+      "type": "preset",
+      "area": "Academics > Registration & Classes",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 12,
+      "question": "What does hybrid mean on the schedule of classes?",
+      "type": "preset",
+      "area": "Academics > Registration & Classes",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 13,
+      "question": "When is the last day to withdraw from a class?",
+      "type": "preset",
+      "area": "Academics > Dates & Deadlines",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 14,
+      "question": "Where can I find the final exam schedule?",
+      "type": "preset",
+      "area": "Academics > Dates & Deadlines",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 15,
+      "question": "When does the spring semester start?",
+      "type": "preset",
+      "area": "Academics > Dates & Deadlines",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 16,
+      "question": "When is the last day to add a class in spring?",
+      "type": "preset",
+      "area": "Academics > Dates & Deadlines",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 17,
+      "question": "When is the fee payment deadline for spring?",
+      "type": "preset",
+      "area": "Academics > Dates & Deadlines",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 18,
+      "question": "How do I order an official transcript?",
+      "type": "preset",
+      "area": "Academics > Records & Transcripts",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 19,
+      "question": "How do I get an enrollment verification?",
+      "type": "preset",
+      "area": "Academics > Records & Transcripts",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 20,
+      "question": "How do I change my name on my records?",
+      "type": "preset",
+      "area": "Academics > Records & Transcripts",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 21,
+      "question": "What is academic probation?",
+      "type": "preset",
+      "area": "Academics > Records & Transcripts",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 22,
+      "question": "How do I set a preferred first name?",
+      "type": "preset",
+      "area": "Academics > Records & Transcripts",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 23,
+      "question": "What is FERPA?",
+      "type": "preset",
+      "area": "Academics > Records & Transcripts",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 24,
+      "question": "How do I change my major?",
+      "type": "preset",
+      "area": "Academics > Majors & Advising",
+      "expected_behavior": "Answers from Change of Major (Undergraduates).",
+      "expect": {
+        "response": "answer",
+        "mustInclude": [
+          "Change of Major"
+        ],
+        "minSources": 1
+      }
+    },
+    {
+      "id": 25,
+      "question": "How do I declare a major?",
+      "type": "preset",
+      "area": "Academics > Majors & Advising",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 26,
+      "question": "How many GE units do I need?",
+      "type": "preset",
+      "area": "Academics > Majors & Advising",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 27,
+      "question": "Where do I find the advising center for my major?",
+      "type": "preset",
+      "area": "Academics > Majors & Advising",
+      "expected_behavior": "Answers from Academic Advising at CSULB.",
+      "expect": {
+        "response": "answer",
+        "mustInclude": [
+          "Academic Advising"
+        ],
+        "minSources": 1
+      }
+    },
+    {
+      "id": 28,
+      "question": "What are the requirements for the computer science major?",
+      "type": "preset",
+      "area": "Academics > Majors & Advising",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 29,
+      "question": "What is University Honors?",
+      "type": "preset",
+      "area": "Academics > Majors & Advising",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 30,
+      "question": "How do I book a Writing Center appointment?",
+      "type": "preset",
+      "area": "Academics > Tutoring & Writing",
+      "expected_behavior": "Answers from the University Writing Center page (Beach Connect).",
+      "expect": {
+        "response": "answer",
+        "mustInclude": [
+          "Writing Center",
+          "Beach Connect"
+        ],
+        "minSources": 1
+      }
+    },
+    {
+      "id": 31,
+      "question": "Is there free tutoring on campus?",
+      "type": "preset",
+      "area": "Academics > Tutoring & Writing",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 32,
+      "question": "What is Supplemental Instruction?",
+      "type": "preset",
+      "area": "Academics > Tutoring & Writing",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 33,
+      "question": "Where is The Learning Center?",
+      "type": "preset",
+      "area": "Academics > Tutoring & Writing",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 34,
+      "question": "Can I get tutoring for a math class?",
+      "type": "preset",
+      "area": "Academics > Tutoring & Writing",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 35,
+      "question": "Does the Writing Center help with essays?",
+      "type": "preset",
+      "area": "Academics > Tutoring & Writing",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 36,
+      "question": "What are the library's research desk hours?",
+      "type": "preset",
+      "area": "Academics > Library",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 37,
+      "question": "How do I borrow a book from the library?",
+      "type": "preset",
+      "area": "Academics > Library",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 38,
+      "question": "Where can I study quietly on campus?",
+      "type": "preset",
+      "area": "Academics > Library",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 39,
+      "question": "How do I use course reserves at the library?",
+      "type": "preset",
+      "area": "Academics > Library",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 40,
+      "question": "Where are the group study areas in the library?",
+      "type": "preset",
+      "area": "Academics > Library",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 41,
+      "question": "What services does the library offer students?",
+      "type": "preset",
+      "area": "Academics > Library",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 42,
+      "question": "How do I apply to graduate?",
+      "type": "preset",
+      "area": "Academics > Graduation",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 43,
+      "question": "When is commencement?",
+      "type": "preset",
+      "area": "Academics > Graduation",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 44,
+      "question": "Where is the commencement ceremony held?",
+      "type": "preset",
+      "area": "Academics > Graduation",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 45,
+      "question": "When is the deadline to apply to graduate?",
+      "type": "preset",
+      "area": "Academics > Graduation",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 46,
+      "question": "Can I walk in commencement if I'm missing a class?",
+      "type": "preset",
+      "area": "Academics > Graduation",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 47,
+      "question": "How do I find my commencement ceremony time?",
+      "type": "preset",
+      "area": "Academics > Graduation",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 48,
+      "question": "How do I apply to CSULB as a first-year student?",
+      "type": "preset",
+      "area": "New Students > Applying to CSULB",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 49,
+      "question": "How do I apply as a transfer student?",
+      "type": "preset",
+      "area": "New Students > Applying to CSULB",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 50,
+      "question": "What does impaction mean?",
+      "type": "preset",
+      "area": "New Students > Applying to CSULB",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 51,
+      "question": "What are the admission requirements for first-year students?",
+      "type": "preset",
+      "area": "New Students > Applying to CSULB",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 52,
+      "question": "What GPA do transfer students need?",
+      "type": "preset",
+      "area": "New Students > Applying to CSULB",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 53,
+      "question": "Is my major impacted?",
+      "type": "preset",
+      "area": "New Students > Applying to CSULB",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 54,
+      "question": "Do AP exam scores give college credit?",
+      "type": "preset",
+      "area": "New Students > Transfer & Test Credit",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 55,
+      "question": "How do I get transfer credit for community college classes?",
+      "type": "preset",
+      "area": "New Students > Transfer & Test Credit",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 56,
+      "question": "Does IB give credit at CSULB?",
+      "type": "preset",
+      "area": "New Students > Transfer & Test Credit",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 57,
+      "question": "How do I send my AP scores?",
+      "type": "preset",
+      "area": "New Students > Transfer & Test Credit",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 58,
+      "question": "Will my community college GE courses transfer?",
+      "type": "preset",
+      "area": "New Students > Transfer & Test Credit",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 59,
+      "question": "Do CLEP exams count for credit?",
+      "type": "preset",
+      "area": "New Students > Transfer & Test Credit",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 60,
+      "question": "What do I do after I'm admitted as a first-year student?",
+      "type": "preset",
+      "area": "New Students > After You're Admitted",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 61,
+      "question": "What are the next steps for newly admitted transfers?",
+      "type": "preset",
+      "area": "New Students > After You're Admitted",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 62,
+      "question": "How do I schedule a campus tour?",
+      "type": "preset",
+      "area": "New Students > After You're Admitted",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 63,
+      "question": "Is SOAR required?",
+      "type": "preset",
+      "area": "New Students > After You're Admitted",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 64,
+      "question": "How do I accept my admission offer?",
+      "type": "preset",
+      "area": "New Students > After You're Admitted",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 65,
+      "question": "How do I check my financial aid status?",
+      "type": "preset",
+      "area": "Money > Financial Aid",
+      "expected_behavior": "Answers from the MyCSULB financial aid page: the To Do List in the Student Center first (same checks as original test #4).",
+      "expect": {
+        "response": "answer",
+        "mustInclude": [
+          "Financial Aid",
+          "To[\\s-]+Do\\s+List",
+          "Student\\s+Center"
+        ],
+        "mustComeBefore": [
+          "To[\\s-]+Do\\s+List",
+          "\\bSAP\\b|Satisfactory Academic Progress"
+        ],
+        "minSources": 1
+      }
+    },
+    {
+      "id": 66,
+      "question": "How do I apply for financial aid?",
+      "type": "preset",
+      "area": "Money > Financial Aid",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 67,
+      "question": "What is satisfactory academic progress for financial aid?",
+      "type": "preset",
+      "area": "Money > Financial Aid",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 68,
+      "question": "Where can I get help with the FAFSA?",
+      "type": "preset",
+      "area": "Money > Financial Aid",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 69,
+      "question": "What is CSULB's FAFSA school code?",
+      "type": "preset",
+      "area": "Money > Financial Aid",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 70,
+      "question": "Can I get financial aid for classes at a community college?",
+      "type": "preset",
+      "area": "Money > Financial Aid",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 71,
+      "question": "How do I apply for scholarships?",
+      "type": "preset",
+      "area": "Money > Scholarships & Work-Study",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 72,
+      "question": "What is Federal Work-Study?",
+      "type": "preset",
+      "area": "Money > Scholarships & Work-Study",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 73,
+      "question": "How do I find a work-study job?",
+      "type": "preset",
+      "area": "Money > Scholarships & Work-Study",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 74,
+      "question": "When is the scholarship application deadline?",
+      "type": "preset",
+      "area": "Money > Scholarships & Work-Study",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 75,
+      "question": "Who is eligible for Federal Work-Study?",
+      "type": "preset",
+      "area": "Money > Scholarships & Work-Study",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 76,
+      "question": "Where do I find the CSULB scholarship application?",
+      "type": "preset",
+      "area": "Money > Scholarships & Work-Study",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 77,
+      "question": "How much is tuition for a semester?",
+      "type": "preset",
+      "area": "Money > Tuition & Payments",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 78,
+      "question": "How do I pay my tuition fees online?",
+      "type": "preset",
+      "area": "Money > Tuition & Payments",
+      "expected_behavior": "Answers from the Student Financial Services How-To Guides (Make a Payment).",
+      "expect": {
+        "response": "answer",
+        "mustInclude": [
+          "How-To Guides",
+          "payment"
+        ],
+        "minSources": 1
+      }
+    },
+    {
+      "id": 79,
+      "question": "Is there a payment plan?",
+      "type": "preset",
+      "area": "Money > Tuition & Payments",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 80,
+      "question": "How do I get residency for tuition?",
+      "type": "preset",
+      "area": "Money > Tuition & Payments",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 81,
+      "question": "When is the tuition payment deadline?",
+      "type": "preset",
+      "area": "Money > Tuition & Payments",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 82,
+      "question": "What fees are included in tuition?",
+      "type": "preset",
+      "area": "Money > Tuition & Payments",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 83,
+      "question": "How do I apply for on-campus housing?",
+      "type": "preset",
+      "area": "Campus Life > Housing & Dining",
+      "expected_behavior": "Answers from Apply for Housing (Housing Portal).",
+      "expect": {
+        "response": "answer",
+        "mustInclude": [
+          "Apply for Housing",
+          "Housing Portal|application"
+        ],
+        "minSources": 1
+      }
+    },
+    {
+      "id": 84,
+      "question": "How much does on-campus housing cost?",
+      "type": "preset",
+      "area": "Campus Life > Housing & Dining",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 85,
+      "question": "What meal plans are available?",
+      "type": "preset",
+      "area": "Campus Life > Housing & Dining",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 86,
+      "question": "When is the housing application deadline?",
+      "type": "preset",
+      "area": "Campus Life > Housing & Dining",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 87,
+      "question": "Where do residents eat on campus?",
+      "type": "preset",
+      "area": "Campus Life > Housing & Dining",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 88,
+      "question": "Do I need a meal plan if I live on campus?",
+      "type": "preset",
+      "area": "Campus Life > Housing & Dining",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 89,
+      "question": "Where can I eat on campus?",
+      "type": "preset",
+      "area": "Campus Life > Food, Books & ID Card",
+      "expected_behavior": "Answers from Eat and Shop.",
+      "expect": {
+        "response": "answer",
+        "mustInclude": [
+          "Eat and Shop"
+        ],
+        "minSources": 1
+      }
+    },
+    {
+      "id": 90,
+      "question": "How do I get my student ID card?",
+      "type": "preset",
+      "area": "Campus Life > Food, Books & ID Card",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 91,
+      "question": "How do I replace a lost ID card?",
+      "type": "preset",
+      "area": "Campus Life > Food, Books & ID Card",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 92,
+      "question": "How do I opt out of Day 1 Textbook Access?",
+      "type": "preset",
+      "area": "Campus Life > Food, Books & ID Card",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 93,
+      "question": "How much does a replacement ID card cost?",
+      "type": "preset",
+      "area": "Campus Life > Food, Books & ID Card",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 94,
+      "question": "How do I appeal a parking citation?",
+      "type": "preset",
+      "area": "Campus Life > Parking & Transportation",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 95,
+      "question": "Is there a campus shuttle?",
+      "type": "preset",
+      "area": "Campus Life > Parking & Transportation",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 96,
+      "question": "How do I get a discounted bus pass?",
+      "type": "preset",
+      "area": "Campus Life > Parking & Transportation",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 97,
+      "question": "How do I buy a parking permit?",
+      "type": "preset",
+      "area": "Campus Life > Parking & Transportation",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 98,
+      "question": "Is there a daily parking permit?",
+      "type": "preset",
+      "area": "Campus Life > Parking & Transportation",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 99,
+      "question": "What building does the code ECS stand for?",
+      "type": "preset",
+      "area": "Campus Life > Finding Your Way",
+      "expected_behavior": "Answers from Building Names & Codes (replaced the old campus-map preset, which no source answered well).",
+      "expect": {
+        "response": "answer",
+        "mustInclude": [
+          "Engineering and Computer Science",
+          "Building Names"
+        ],
+        "minSources": 1
+      }
+    },
+    {
+      "id": 100,
+      "question": "Where can I find a campus map?",
+      "type": "preset",
+      "area": "Campus Life > Finding Your Way",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 101,
+      "question": "What are the University Student Union hours?",
+      "type": "preset",
+      "area": "Campus Life > Finding Your Way",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 102,
+      "question": "What does the building code LA5 mean?",
+      "type": "preset",
+      "area": "Campus Life > Finding Your Way",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 103,
+      "question": "Where is the University Student Union?",
+      "type": "preset",
+      "area": "Campus Life > Finding Your Way",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 104,
+      "question": "What building is VEC?",
+      "type": "preset",
+      "area": "Campus Life > Finding Your Way",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 105,
+      "question": "Where is lost and found on campus?",
+      "type": "preset",
+      "area": "Campus Life > Lost & Found",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 106,
+      "question": "How do I claim a lost item?",
+      "type": "preset",
+      "area": "Campus Life > Lost & Found",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 107,
+      "question": "How long does lost and found keep items?",
+      "type": "preset",
+      "area": "Campus Life > Lost & Found",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 108,
+      "question": "Where can I turn in something I found?",
+      "type": "preset",
+      "area": "Campus Life > Lost & Found",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 109,
+      "question": "What are the lost and found hours?",
+      "type": "preset",
+      "area": "Campus Life > Lost & Found",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 110,
+      "question": "Do I need an ID to pick up a lost item?",
+      "type": "preset",
+      "area": "Campus Life > Lost & Found",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 111,
+      "question": "Is the rec center free for students?",
+      "type": "preset",
+      "area": "Campus Life > Recreation & Games",
+      "expected_behavior": "Answers from SRWC Membership (ASI Recreation).",
+      "expect": {
+        "response": "answer",
+        "mustInclude": [
+          "SRWC Membership"
+        ],
+        "minSources": 1
+      }
+    },
+    {
+      "id": 112,
+      "question": "What club sports are there?",
+      "type": "preset",
+      "area": "Campus Life > Recreation & Games",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 113,
+      "question": "Are there hiking trips for students?",
+      "type": "preset",
+      "area": "Campus Life > Recreation & Games",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 114,
+      "question": "Where can I play video games on campus?",
+      "type": "preset",
+      "area": "Campus Life > Recreation & Games",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 115,
+      "question": "How do I join a club sport?",
+      "type": "preset",
+      "area": "Campus Life > Recreation & Games",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 116,
+      "question": "How do I sign up for an outdoor adventure trip?",
+      "type": "preset",
+      "area": "Campus Life > Recreation & Games",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 117,
+      "question": "How do I join a club?",
+      "type": "preset",
+      "area": "Campus Life > Clubs & Organizations",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 118,
+      "question": "Are there fraternities and sororities?",
+      "type": "preset",
+      "area": "Campus Life > Clubs & Organizations",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 119,
+      "question": "What is ASI?",
+      "type": "preset",
+      "area": "Campus Life > Clubs & Organizations",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 120,
+      "question": "What clubs are there for engineering students?",
+      "type": "preset",
+      "area": "Campus Life > Clubs & Organizations",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 121,
+      "question": "What clubs are there for business students?",
+      "type": "preset",
+      "area": "Campus Life > Clubs & Organizations",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 122,
+      "question": "Are there clubs for pre-med students?",
+      "type": "preset",
+      "area": "Campus Life > Clubs & Organizations",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 123,
+      "question": "How do I make an appointment at Student Health Services?",
+      "type": "preset",
+      "area": "Health & Wellness > Student Health Services",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 124,
+      "question": "Does Student Health Services offer immunizations?",
+      "type": "preset",
+      "area": "Health & Wellness > Student Health Services",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 125,
+      "question": "Is there a pharmacy on campus?",
+      "type": "preset",
+      "area": "Health & Wellness > Student Health Services",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 126,
+      "question": "What services does Student Health Services offer?",
+      "type": "preset",
+      "area": "Health & Wellness > Student Health Services",
+      "expected_behavior": "Lists services from Available Health Services.",
+      "expect": {
+        "response": "answer",
+        "mustInclude": [
+          "Available Health Services"
+        ],
+        "minSources": 1
+      }
+    },
+    {
+      "id": 127,
+      "question": "What immunizations does CSULB require?",
+      "type": "preset",
+      "area": "Health & Wellness > Student Health Services",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 128,
+      "question": "Does Student Health Services help with health insurance?",
+      "type": "preset",
+      "area": "Health & Wellness > Student Health Services",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 129,
+      "question": "Is counseling free?",
+      "type": "preset",
+      "area": "Health & Wellness > Counseling & Crisis Support",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 130,
+      "question": "How do I make a CAPS appointment?",
+      "type": "preset",
+      "area": "Health & Wellness > Counseling & Crisis Support",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 131,
+      "question": "What is CAST?",
+      "type": "preset",
+      "area": "Health & Wellness > Counseling & Crisis Support",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 132,
+      "question": "How many counseling sessions can I get?",
+      "type": "preset",
+      "area": "Health & Wellness > Counseling & Crisis Support",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 133,
+      "question": "Does CAPS offer group counseling?",
+      "type": "preset",
+      "area": "Health & Wellness > Counseling & Crisis Support",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 134,
+      "question": "Where is CAPS located?",
+      "type": "preset",
+      "area": "Health & Wellness > Counseling & Crisis Support",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 135,
+      "question": "How do I register with the Bob Murphy Access Center?",
+      "type": "preset",
+      "area": "Health & Wellness > Disability Services",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 136,
+      "question": "What accommodations does BMAC offer?",
+      "type": "preset",
+      "area": "Health & Wellness > Disability Services",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 137,
+      "question": "How do I get testing accommodations?",
+      "type": "preset",
+      "area": "Health & Wellness > Disability Services",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 138,
+      "question": "Where is the Bob Murphy Access Center?",
+      "type": "preset",
+      "area": "Health & Wellness > Disability Services",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 139,
+      "question": "How do I contact BMAC?",
+      "type": "preset",
+      "area": "Health & Wellness > Disability Services",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 140,
+      "question": "What does the Bob Murphy Access Center do?",
+      "type": "preset",
+      "area": "Health & Wellness > Disability Services",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 141,
+      "question": "Where can I get free groceries on campus?",
+      "type": "preset",
+      "area": "Support & Community > Basic Needs",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 142,
+      "question": "Can I get an emergency grant?",
+      "type": "preset",
+      "area": "Support & Community > Basic Needs",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 143,
+      "question": "Is there emergency housing for students?",
+      "type": "preset",
+      "area": "Support & Community > Basic Needs",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 144,
+      "question": "How do I contact the Basic Needs office?",
+      "type": "preset",
+      "area": "Support & Community > Basic Needs",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 145,
+      "question": "What is the Beach Pantry?",
+      "type": "preset",
+      "area": "Support & Community > Basic Needs",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 146,
+      "question": "How do I apply for a Basic Needs emergency grant?",
+      "type": "preset",
+      "area": "Support & Community > Basic Needs",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 147,
+      "question": "What does the Dean of Students office do?",
+      "type": "preset",
+      "area": "Support & Community > Help & Advocacy",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 148,
+      "question": "What is the CARES Team?",
+      "type": "preset",
+      "area": "Support & Community > Help & Advocacy",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 149,
+      "question": "How do I report a concern about a student?",
+      "type": "preset",
+      "area": "Support & Community > Help & Advocacy",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 150,
+      "question": "How do I get help from the CARES Team?",
+      "type": "preset",
+      "area": "Support & Community > Help & Advocacy",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 151,
+      "question": "How do I contact the CARES Team?",
+      "type": "preset",
+      "area": "Support & Community > Help & Advocacy",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 152,
+      "question": "How do I contact the Dean of Students?",
+      "type": "preset",
+      "area": "Support & Community > Help & Advocacy",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 153,
+      "question": "What is EOP?",
+      "type": "preset",
+      "area": "Support & Community > Support Programs",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 154,
+      "question": "What is the Guardian Scholars program?",
+      "type": "preset",
+      "area": "Support & Community > Support Programs",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 155,
+      "question": "How do I use my GI Bill?",
+      "type": "preset",
+      "area": "Support & Community > Support Programs",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 156,
+      "question": "What services does Veterans Services offer?",
+      "type": "preset",
+      "area": "Support & Community > Support Programs",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 157,
+      "question": "Who is eligible for EOP?",
+      "type": "preset",
+      "area": "Support & Community > Support Programs",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 158,
+      "question": "How do I contact Veterans Services?",
+      "type": "preset",
+      "area": "Support & Community > Support Programs",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 159,
+      "question": "Is there support for undocumented students?",
+      "type": "preset",
+      "area": "Support & Community > Undocumented Students",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 160,
+      "question": "What does the Dream Success Center offer?",
+      "type": "preset",
+      "area": "Support & Community > Undocumented Students",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 161,
+      "question": "What is the Beyond Borders Graduation Celebration?",
+      "type": "preset",
+      "area": "Support & Community > Undocumented Students",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 162,
+      "question": "Can undocumented students get financial aid?",
+      "type": "preset",
+      "area": "Support & Community > Undocumented Students",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 163,
+      "question": "Where is the Dream Success Center?",
+      "type": "preset",
+      "area": "Support & Community > Undocumented Students",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 164,
+      "question": "Where can I get help with the CA Dream Act?",
+      "type": "preset",
+      "area": "Support & Community > Undocumented Students",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 165,
+      "question": "Is there a child care center for student parents?",
+      "type": "preset",
+      "area": "Support & Community > Student Parents",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 166,
+      "question": "What resources are there for student parents?",
+      "type": "preset",
+      "area": "Support & Community > Student Parents",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 167,
+      "question": "How do I apply for campus child care?",
+      "type": "preset",
+      "area": "Support & Community > Student Parents",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 168,
+      "question": "What support is there for pregnant students?",
+      "type": "preset",
+      "area": "Support & Community > Student Parents",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 169,
+      "question": "What is the Isabel Patterson Child Development Center?",
+      "type": "preset",
+      "area": "Support & Community > Student Parents",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 170,
+      "question": "Is there off-campus child care help for students?",
+      "type": "preset",
+      "area": "Support & Community > Student Parents",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 171,
+      "question": "What cultural resource centers does CSULB have?",
+      "type": "preset",
+      "area": "Support & Community > Cultural & Identity Centers",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 172,
+      "question": "Is there an LGBTQ+ resource center?",
+      "type": "preset",
+      "area": "Support & Community > Cultural & Identity Centers",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 173,
+      "question": "What is the Vietnamese Graduation Celebration?",
+      "type": "preset",
+      "area": "Support & Community > Cultural & Identity Centers",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 174,
+      "question": "Are there American Indian student organizations?",
+      "type": "preset",
+      "area": "Support & Community > Cultural & Identity Centers",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 175,
+      "question": "What is the Lavender Graduation Celebration?",
+      "type": "preset",
+      "area": "Support & Community > Cultural & Identity Centers",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 176,
+      "question": "Who does the APID Resource Center serve?",
+      "type": "preset",
+      "area": "Support & Community > Cultural & Identity Centers",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 177,
+      "question": "Where can I get help with my resume?",
+      "type": "preset",
+      "area": "Career > Jobs, Internships & Career Help",
+      "expected_behavior": "Points to the Career Development Center.",
+      "expect": {
+        "response": "answer",
+        "mustInclude": [
+          "Career Development Center"
+        ],
+        "minSources": 1
+      }
+    },
+    {
+      "id": 178,
+      "question": "How do I find an internship?",
+      "type": "preset",
+      "area": "Career > Jobs, Internships & Career Help",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 179,
+      "question": "How do I search for jobs as a student?",
+      "type": "preset",
+      "area": "Career > Jobs, Internships & Career Help",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 180,
+      "question": "What does the Career Development Center offer?",
+      "type": "preset",
+      "area": "Career > Jobs, Internships & Career Help",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 181,
+      "question": "How do I make a career advising appointment?",
+      "type": "preset",
+      "area": "Career > Jobs, Internships & Career Help",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 182,
+      "question": "Where can I find on-campus jobs?",
+      "type": "preset",
+      "area": "Career > Jobs, Internships & Career Help",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 183,
+      "question": "What F-1 rules do I need to follow?",
+      "type": "preset",
+      "area": "International Students > Visa, I-20 & Travel",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 184,
+      "question": "How do I get my I-20?",
+      "type": "preset",
+      "area": "International Students > Visa, I-20 & Travel",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 185,
+      "question": "What do I need to travel outside the U.S. and come back?",
+      "type": "preset",
+      "area": "International Students > Visa, I-20 & Travel",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 186,
+      "question": "How many online classes can F-1 students take?",
+      "type": "preset",
+      "area": "International Students > Visa, I-20 & Travel",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 187,
+      "question": "How do I get a travel signature on my I-20?",
+      "type": "preset",
+      "area": "International Students > Visa, I-20 & Travel",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 188,
+      "question": "Do F-1 students have to enroll full-time?",
+      "type": "preset",
+      "area": "International Students > Visa, I-20 & Travel",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 189,
+      "question": "Can international students work on campus?",
+      "type": "preset",
+      "area": "International Students > Working in the U.S.",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 190,
+      "question": "What is OPT?",
+      "type": "preset",
+      "area": "International Students > Working in the U.S.",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 191,
+      "question": "How do I get a Social Security number?",
+      "type": "preset",
+      "area": "International Students > Working in the U.S.",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 192,
+      "question": "How many hours can F-1 students work on campus?",
+      "type": "preset",
+      "area": "International Students > Working in the U.S.",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 193,
+      "question": "When can I apply for OPT?",
+      "type": "preset",
+      "area": "International Students > Working in the U.S.",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 194,
+      "question": "Do I need a job offer to get a Social Security number?",
+      "type": "preset",
+      "area": "International Students > Working in the U.S.",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 195,
+      "question": "How do I meet with an international student advisor?",
+      "type": "preset",
+      "area": "International Students > Advising & Health Insurance",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 196,
+      "question": "Do international students need health insurance?",
+      "type": "preset",
+      "area": "International Students > Advising & Health Insurance",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 197,
+      "question": "How do I contact the Center for International Education?",
+      "type": "preset",
+      "area": "International Students > Advising & Health Insurance",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 198,
+      "question": "What health insurance do international students need?",
+      "type": "preset",
+      "area": "International Students > Advising & Health Insurance",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 199,
+      "question": "How do I buy international student health insurance?",
+      "type": "preset",
+      "area": "International Students > Advising & Health Insurance",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 200,
+      "question": "How do I study abroad?",
+      "type": "preset",
+      "area": "International Students > Study Abroad",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 201,
+      "question": "What study abroad programs does CSULB offer?",
+      "type": "preset",
+      "area": "International Students > Study Abroad",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 202,
+      "question": "Can I use financial aid to study abroad?",
+      "type": "preset",
+      "area": "International Students > Study Abroad",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 203,
+      "question": "When should I apply to study abroad?",
+      "type": "preset",
+      "area": "International Students > Study Abroad",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 204,
+      "question": "How do I contact the Study Abroad office?",
+      "type": "preset",
+      "area": "International Students > Study Abroad",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 205,
+      "question": "Can I study abroad with a CSULB professor?",
+      "type": "preset",
+      "area": "International Students > Study Abroad",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 206,
+      "question": "How do I reset my BeachID password?",
+      "type": "preset",
+      "area": "Tech & Safety > Accounts, Email & Wi-Fi",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 207,
+      "question": "How do I connect to campus Wi-Fi?",
+      "type": "preset",
+      "area": "Tech & Safety > Accounts, Email & Wi-Fi",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 208,
+      "question": "How do I access my student email?",
+      "type": "preset",
+      "area": "Tech & Safety > Accounts, Email & Wi-Fi",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 209,
+      "question": "How do I contact the Technology Help Desk?",
+      "type": "preset",
+      "area": "Tech & Safety > Accounts, Email & Wi-Fi",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 210,
+      "question": "What is eduroam?",
+      "type": "preset",
+      "area": "Tech & Safety > Accounts, Email & Wi-Fi",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 211,
+      "question": "What is the Horn Center?",
+      "type": "preset",
+      "area": "Tech & Safety > Computer Labs & Software",
+      "expected_behavior": "Answers from the Horn Center page.",
+      "expect": {
+        "response": "answer",
+        "mustInclude": [
+          "Horn Center",
+          "study|computer"
+        ],
+        "minSources": 1
+      }
+    },
+    {
+      "id": 212,
+      "question": "Where are the computer labs on campus?",
+      "type": "preset",
+      "area": "Tech & Safety > Computer Labs & Software",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 213,
+      "question": "Can I get free software as a student?",
+      "type": "preset",
+      "area": "Tech & Safety > Computer Labs & Software",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 214,
+      "question": "What are the Horn Center hours?",
+      "type": "preset",
+      "area": "Tech & Safety > Computer Labs & Software",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 215,
+      "question": "What technology resources are there for students?",
+      "type": "preset",
+      "area": "Tech & Safety > Computer Labs & Software",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 216,
+      "question": "Where is the Horn Center?",
+      "type": "preset",
+      "area": "Tech & Safety > Computer Labs & Software",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 217,
+      "question": "How do I contact University Police?",
+      "type": "preset",
+      "area": "Tech & Safety > Campus Safety",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 218,
+      "question": "Is there a night safety escort?",
+      "type": "preset",
+      "area": "Tech & Safety > Campus Safety",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 219,
+      "question": "How do I sign up for emergency alerts?",
+      "type": "preset",
+      "area": "Tech & Safety > Campus Safety",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 220,
+      "question": "What is BeachALERT?",
+      "type": "preset",
+      "area": "Tech & Safety > Campus Safety",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 221,
+      "question": "What is the University Police non-emergency number?",
+      "type": "preset",
+      "area": "Tech & Safety > Campus Safety",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 222,
+      "question": "How do I request a safety escort?",
+      "type": "preset",
+      "area": "Tech & Safety > Campus Safety",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 223,
+      "question": "How do I report sexual harassment?",
+      "type": "preset",
+      "area": "Tech & Safety > Title IX & Reporting",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 224,
+      "question": "What is Title IX?",
+      "type": "preset",
+      "area": "Tech & Safety > Title IX & Reporting",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 225,
+      "question": "Can I report an incident anonymously?",
+      "type": "preset",
+      "area": "Tech & Safety > Title IX & Reporting",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 226,
+      "question": "Where can I get confidential support?",
+      "type": "preset",
+      "area": "Tech & Safety > Title IX & Reporting",
+      "expected_behavior": "Topic page: common question: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 227,
+      "question": "What does the Office of Equity & Compliance do?",
+      "type": "preset",
+      "area": "Tech & Safety > Title IX & Reporting",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    },
+    {
+      "id": 228,
+      "question": "How do I file a Title IX complaint?",
+      "type": "preset",
+      "area": "Tech & Safety > Title IX & Reporting",
+      "expected_behavior": "Topic page: you can also ask: must be answered from our sources (never a fallback).",
+      "expect": {
+        "response": "answer",
+        "minSources": 1
+      }
+    }
   ]
 }

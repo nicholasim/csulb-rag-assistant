@@ -434,10 +434,11 @@ function BeachSyncButton({ search }: { search: BeachSyncSearch }) {
 
 /** "Who can help": the office's name (linked to its official page), its one-line description, and
  *  the phone/email we verified on its page. Nothing here is written by the AI. */
-function WhoCanHelp({ office }: { office: HelpOffice }) {
+export function WhoCanHelp({ office, heading: Heading = "h3" }: { office: Pick<HelpOffice, "name" | "url" | "description" | "phone" | "email">; heading?: "h2" | "h3" }) {
+  // Entry 47: also used on topic pages (with an h2), straight from lib/data/directory.json.
   return (
     <section aria-label="Who can help" className="flex flex-col gap-1.5 rounded-lg border bg-background px-3 py-2.5">
-      <h3 className="text-xs font-semibold text-muted-foreground">Who can help</h3>
+      <Heading className="text-xs font-semibold text-muted-foreground">Who can help</Heading>
       <a href={office.url} target="_blank" rel="noreferrer" className="flex max-w-full items-center gap-1.5 font-medium underline underline-offset-4">
         <span className={WRAP}>{office.name}</span>
         <ExternalLinkIcon aria-hidden className="size-3.5 shrink-0" />

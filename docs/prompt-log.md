@@ -2739,7 +2739,73 @@ A separate rerun of #5 passed, so the real baseline is about 16-17 of 40 (see th
 2. **Student #6 (transcripts)** failed 2 of 3 times: once with no mention of Parchment, and once as a full fallback. It failed before (Entry 39), and nothing in this change applies to its wording, so it looks like Gemini's variation, but the full fallback is new.
 3. **"psych major requirements"** failed 2 of 3 times on the test's own wording. Neither answer invented requirements: one said "Our sources do not list the specific course requirements for the major", and the other gave cited steps for checking requirements (the What-if Report, ATLAS advising). The test pattern wanted "psychology" in the same sentence as "do not list". A possible test change: pass any answer that doesn't list specific psychology courses or units.
 
+**Follow-up (team-approved):**
+- **The #34 fix:** a prompt line saying places near or off campus are still not about CSULB, so fall back with example questions, even if a source lists something similar on campus.
+- **The psych test change:** it now passes any answer that doesn't list specific psychology courses or units (`PSY ###`, or unit counts tied to psychology).
+- **Results:**
+  - **#34 "best pizza near campus": 3/3** off-topic fallbacks with example questions (item 1 resolved);
+  - **abbreviation tests: 10/10** (item 3 resolved);
+  - **student set: 47/48.** The one failure was #31 "did my FAFSA go through", a known wording case that has failed before (Entry 14/Step A2): the answer talked about the confirmation email, not the To Do List.
+  - **#6 transcripts × 3: 1 pass, 2 full fallbacks** ("Try: Transcripts for Current Students…" with a Who can help card). It passed in every full student run from Entry 40 to 42, then fell back in Entry 46 runs. That's open and not investigated yet; checking whether the Parchment section still reaches Gemini's 8 sections is the next step.
+
 **Screenshot / commit:** none
+
+---
+
+## Entry 47 (Category and topic pages instead of "Browse by service" quick-questions)
+
+**Date:** 2026-11-29
+**Who:**
+**Tool:** Claude Code (VS Code)
+
+**Prompt (summary):**
+> New feature, plan first with the scope check: replace the "Browse by service" quick-questions with category and topic pages.
+> - Audit all knowledge files into categories and subtopics.
+> - The sidebar lists only the categories. Each category page shows subtopic cards. Each subtopic page shows "Who can help", every official page we have (title, link, checked date), and questions that start a new chat.
+> - **Strict source rule:** no Gemini calls to build or load these pages, and no AI-written summaries.
+> - Every question shown is a preset and must never fall back.
+> - Keep Recents and the collapsible sidebar working. Show screenshots; run tsc, eslint, build, check:sidebar and check:recents.
+>
+> Team changes to the proposed list: keep 9 categories; merge Cultural Graduation Celebrations into Cultural & Identity Centers; merge Academic Advising into "Majors & Advising"; make Lost & Found its own Campus Life subtopic with Parking & Transportation Services as "Who can help".
+>
+> Continuation: explain the 6 failures in the 228-preset run before fixing anything, propose a fix for the Lost & Found card (no new text), then finish.
+
+**Scope check:**
+- **Inside the assignment:** navigation over our existing approved sources. No new sources, and no Gemini on these pages.
+- **Flagged:** the questions are written by us (each one is checked live); it's a UI extra like Recents; and it's a real layout restructure. The team approved.
+
+**What the AI did:**
+- **`lib/topics.ts`:** 9 categories, 38 subtopics, 151 of 151 knowledge pages, each placed exactly once. Each subtopic has 4 "Common questions" and 2 "You can also ask", 228 questions in all.
+- **`lib/topic-pages.ts`:** at build time it reads each page's title, URL and checked date from the knowledge files and `page-checks.json`, and the office from `directory.json`.
+- **Routes:**
+  - `app/(app)/layout.tsx` holds the shared shell (sidebar, mobile drawer and chat state in a `ChatContext`). The chat is `app/(app)/page.tsx` (moved with `git mv`).
+  - `/topics/[category]` and `/topics/[category]/[subtopic]` are prerendered with `generateStaticParams`, giving 66 static pages.
+- **Transitions:** React `<ViewTransition>` slides the main area left going deeper and right going back. The sidebar stays still, and there's no animation with reduced motion.
+- **Sidebar:** "Browse by service" now lists the 9 categories as links, with the open category highlighted. The old starter items are gone. The mobile drawer has the same list.
+- **Questions:** a click starts a **new** chat (no old history), which Recents saves. All 228 are presets (`lib/rag.ts`, `scripts/check-presets.ts`, `tests/preset-questions.json`).
+- **Checks:**
+  - `npm run check:topics` (offline): every page has exactly one home, and no question appears twice;
+  - `npm run check:topics-ui` (browser, fake replies, 29 checks): all 38 subtopic pages are compared with our knowledge headers and the directory; no page reloads; back and forward work; keyboard; mobile; reduced motion.
+
+**Did it work?**
+- tsc, eslint, build, `check:topics`, `check:presets` (228/228), `check:topics-ui` 29/29, `check:sidebar` and `check:recents` all pass after the restructure.
+- **Live preset run: 222/228.** The 6 failures:
+  - **#225–228 (Title IX), errors:** the server log showed one 207 s answer (the laptop slept), then "[gemini] request failed: network". The server was still running. **All 4 passed on rerun**, so they were network failures, not real failures.
+  - **#199 "How much is international student health insurance?" and #205 "Do study abroad credits count toward my degree?" fell back, and correctly so.**
+    - The insurance page has no price.
+    - The study-abroad page only lists "How does studying abroad fit into your degree completion requirements?" as something to consider.
+    - Both were replaced with questions the same pages answer: "How do I buy international student health insurance?" (the purchase steps) and "Can I study abroad with a CSULB professor?" (the semester programs).
+    - **Both PASSED live.**
+
+**Troubleshooting or redirection (if any):**
+- **`dynamicParams = false` isn't allowed with `cacheComponents`** (a build error). We removed it, and the pages call `notFound()` for unknown slugs. Because of partial prerendering, an unknown topic URL returns status **200** with the "This page could not be found" page (marked noindex) instead of a 404 status. It's acceptable here.
+- **Test bug, not an app bug:** the browser test's fake `fetch` read `input.url`, which is undefined for URL objects. Next's router fetches failed and fell back to full page reloads, so the chat looked "lost". After fixing the fake, a check confirms the page never reloads.
+- **Next keeps the previous page mounted but hidden**, so the test saw two `h1`s. Tests now count only visible elements.
+- **Lost & Found card:** its "Who can help" showed the Parking & Transportation Services description ("CSULB uses a completely paperless permitting system."), which has nothing to do with lost and found.
+  - **Team-approved fix:** the subtopic sets `hideOfficeDescription`, so the card shows only the office name and page link (the directory has no phone or email for it). No new text was written.
+  - `check:topics-ui` checks that "paperless" no longer appears.
+
+**Screenshot / commit:** `docs/screenshots/desktop-47-category-money.png`, `desktop-47-subtopic-financial-aid.png`, `desktop-47-subtopic-lost-and-found.png`, `desktop-47-subtopic-cultural-centers.png`, `desktop-47-transition.gif`, `mobile-47-category-money.png`, `mobile-47-subtopic-financial-aid.png`, `mobile-47-subtopic-lost-and-found.png`
 
 ---
 

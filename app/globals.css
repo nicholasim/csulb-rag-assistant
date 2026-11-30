@@ -230,3 +230,57 @@
     animation: pop-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
   }
 }
+
+/* Page transitions (Entry 47): the main area slides left when going deeper (chat -> category ->
+   subtopic) and right when going back, with a quick fade; the sidebar stays still (the rest of the
+   page isn't animated). Based on the Next.js view transitions guide. Reduced motion: no animation. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes vt-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes vt-slide {
+    from {
+      translate: var(--slide-offset);
+    }
+    to {
+      translate: 0;
+    }
+  }
+  ::view-transition-old(.nav-forward) {
+    --slide-offset: -40px;
+    animation:
+      120ms ease-in both vt-fade reverse,
+      260ms ease-in-out both vt-slide reverse;
+  }
+  ::view-transition-new(.nav-forward) {
+    --slide-offset: 40px;
+    animation:
+      200ms ease-out 100ms both vt-fade,
+      260ms ease-in-out both vt-slide;
+  }
+  ::view-transition-old(.nav-back) {
+    --slide-offset: 40px;
+    animation:
+      120ms ease-in both vt-fade reverse,
+      260ms ease-in-out both vt-slide reverse;
+  }
+  ::view-transition-new(.nav-back) {
+    --slide-offset: -40px;
+    animation:
+      200ms ease-out 100ms both vt-fade,
+      260ms ease-in-out both vt-slide;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

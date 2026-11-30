@@ -22,7 +22,9 @@
     "embeddings": "tsx scripts/build-embeddings.ts",
     "check:test-rules": "tsx scripts/check-test-rules.ts",
     "check:sidebar": "node scripts/check-sidebar.mjs",
-    "check:recents": "node scripts/check-recents.mjs"
+    "check:recents": "node scripts/check-recents.mjs",
+    "check:topics": "tsx scripts/check-topics.ts",
+    "check:topics-ui": "node scripts/check-topics-ui.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

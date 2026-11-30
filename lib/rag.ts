@@ -21,7 +21,8 @@ import { correctSpelling } from "./spelling";
 import { detectSmallTalk, smallTalkReply } from "./small-talk";
 import { crisisReply, isCrisisMessage } from "./crisis";
 import { officeAt, OFFICES } from "./directory";
-import { CATEGORIES, EXAMPLE_QUESTIONS } from "./categories";
+import { EXAMPLE_QUESTIONS } from "./categories";
+import { TOPIC_QUESTIONS } from "./topics";
 import { MIN_OFFICE_SIMILARITY, OFF_TOPIC_SIMILARITY, pickHelpOffice, rankOfficesByMeaning, type HelpOffice } from "./help-office";
 import { removePersonalDetails, rewriteQuestion } from "./rewrite";
 import { mergeRankings } from "./rank-merge";
@@ -71,7 +72,8 @@ export type ChatResponse = {
 };
 
 // Every question the app offers as a button: sidebar starters and welcome/example questions.
-const PRESET_QUESTIONS = new Set([...CATEGORIES.map((c) => c.starter), ...EXAMPLE_QUESTIONS]);
+// Entry 47: the presets are now the welcome examples plus every question on the topic pages.
+const PRESET_QUESTIONS = new Set([...EXAMPLE_QUESTIONS, ...TOPIC_QUESTIONS]);
 
 // Health and medical questions ("what medicine should I take for a headache?") are always about CSULB:
 // the fallback shows Student Health Services, never example questions (team rule, Entry 21). We never
