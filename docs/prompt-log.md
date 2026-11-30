@@ -2489,4 +2489,127 @@ A separate rerun of #5 passed, so the real baseline is about 16-17 of 40 (see th
 
 ---
 
+## Entry 43 (Collapsible desktop sidebar)
+
+**Date:** 2026-11-29
+**Who:**
+**Tool:** Claude Code (VS Code)
+
+**Prompt (summary):**
+> New UI feature, plan first with the scope check: a collapsible sidebar on desktop, like ChatGPT's.
+> - An icon-only button (lucide PanelLeft) with a "Toggle sidebar" tooltip, in the sidebar header. It stays at the top-left of the chat area when the sidebar is hidden.
+> - A 200-300ms ease-out slide while the chat column widens, with no jump, flash or horizontal scrollbar.
+> - Remember the choice in localStorage (try/catch), default open.
+> - aria-label, aria-expanded, Tab + Enter/Space, and reduced motion (just show or hide).
+> - Mobile keeps the menu drawer. An optional Cmd/Ctrl+Shift+S shortcut.
+> - Don't change answer logic. Playwright screenshots and a GIF; tsc, eslint, build; update the prompt log and stop.
+
+**Scope check:** UI polish inside the project, with no answer logic touched and no new libraries. Flagged:
+- **Beyond the assignment's required capabilities:** an extra, like the copy button.
+- **Cmd/Ctrl+Shift+S** is also "Save Page As" in some browsers. It's overridden only on our page, as ChatGPT does. The team kept it.
+
+**What the AI did:**
+- **`app/layout.tsx`:** a tiny inline script in `<head>` reads `localStorage["csulb-sidebar"]` (in try/catch) before the first paint and sets `data-sidebar="closed"` on `<html>`. This follows Next.js's guide `preventing-flash-before-hydration.md` (in `node_modules/next/dist/docs`). `<html>` gets `suppressHydrationWarning`.
+- **New `components/chat/sidebar-toggle.tsx`:**
+  - `useSidebarOpen()` uses `useSyncExternalStore` (the server renders "open", so there's no hydration error); `toggleSidebar()` saves to localStorage in try/catch.
+  - The icon-only `SidebarToggle` has `aria-label="Toggle sidebar"`, `aria-expanded` and `aria-controls`, plus the existing Base UI tooltip ("Toggle sidebar ⌘⇧S" on Mac, "Ctrl+Shift+S" elsewhere).
+  - The Cmd/Ctrl+Shift+S shortcut works at desktop widths only.
+- **`components/chat/chat-app.tsx`:**
+  - the toggle sits next to the logo, and a second one sits at the top-left of the chat area (shown by CSS only while hidden, so there's no flash);
+  - focus moves to whichever toggle is visible after each toggle;
+  - the mobile header and drawer are untouched.
+- **`app/globals.css`:**
+  - the aside's width goes from 18rem to 0 in 250ms ease-out while its 18rem panel slides and fades;
+  - hidden = `visibility: hidden` after the slide, so it's out of the Tab order;
+  - there's no transition until the first toggle (no slide on page load), and none with reduced motion;
+  - `overflow-x: hidden` on the app root.
+
+**Did it work?** Playwright on a production build, with no Gemini calls:
+- **Width:** the chat column is 1152px open and 1440px hidden. No horizontal overflow in any sampled frame, during both the close and the reopen.
+- **Accessibility:**
+  - `aria-expanded` is true/false correctly, and hidden means `visibility: hidden`;
+  - focus goes to the reopen button after closing, and back to the sidebar button after opening;
+  - Tab reaches the button, and Enter closes and Space reopens it;
+  - Cmd/Ctrl+Shift+S closes and reopens, even while typing in the box.
+- **Remembered:** after a refresh with "closed" saved, the sidebar is 0px wide at first paint with no transition, and `aria-expanded=false`.
+- **Reduced motion:** the transition is 0s, and it's hidden right away.
+- **Storage blocked:** it starts open and toggling still works.
+- **Mobile:** no desktop toggle, the menu drawer opens, and the screenshot matches the before shot (1 byte of 3.9M differs).
+- **No console errors;** tsc, eslint and build pass.
+- **Screenshots:** `docs/screenshots/desktop-43-sidebar-open.png`, `-sidebar-hidden.png`, `-toggle-tooltip.png`, `desktop-43-sidebar-slide.gif`, `mobile-43-unchanged.png`.
+
+**Troubleshooting or redirection (if any):**
+1. **Focus didn't move back to the sidebar's button after reopening by click.** The sidebar is still `visibility: hidden` for a frame or two, and a hidden element can't take focus. Fixed by retrying for a few frames.
+2. **The sidebar's button showed a light background while open.** The shadcn ghost button styles `aria-expanded="true"` (always true while open) with `bg-muted`. Overridden with the sidebar colors.
+3. **The first tooltip screenshot was taken mid-fade, and below the button the dark tooltip sat on the dark sidebar.** The tooltip now opens to the right, over the light chat area, and the screenshot waits for it.
+
+**Screenshot / commit:** `docs/screenshots/*-43-*`
+
+---
+
+## Entry 44 (Sidebar: root cause of "toggle does nothing", no shortcut, collapsed icon rail)
+
+**Date:** 2026-11-29
+**Who:**
+**Tool:** Claude Code (VS Code)
+
+**Prompt (summary):**
+> Three changes to the Entry 43 sidebar; plan first.
+> 1. **Bug:** in real Chrome the toggle doesn't hide the sidebar, and the reopen button shows next to the open sidebar. Find the root cause before fixing: reproduce in `npm run dev` and a production build, in a visible browser if possible. Check whether React resets the attribute, stale localStorage, or the CSS selector. Make the test catch it.
+> 2. Remove the Cmd/Ctrl+Shift+S shortcut (Chrome's "Save page as") and its tooltip text.
+> 3. Collapse to a narrow dark icon rail instead of hiding completely: shark icon, toggle, and New chat as an icon with a "New chat" tooltip. Remove the reopen button in the chat area. Keep the slide and everything else from Entry 43.
+>
+> Screenshots, a GIF, tsc, eslint and build; update the log and stop.
+
+**Scope check:** UI polish, with no answer logic touched. Removing the shortcut drops the browser-shortcut conflict flagged in Entry 43.
+
+**What the AI did:**
+- **Root cause, found before any fix: a stale development server.** The server on localhost:3000 was `next dev`, running since Nov 12 (17 days).
+  - Its HTML was current: it had the new script, classes and buttons.
+  - But the CSS file it served had every older rule (`swim-out`, `pop-in`, `enter-up`) and **none** of the Entry 43 sidebar rules.
+  - So the click did set `data-sidebar="closed"` on `<html>`, but no CSS acted on it. The sidebar stayed, and the reopen button (whose `display: none` rule was also missing) always showed. That's both symptoms.
+  - The same dev-server stale-CSS behavior happened in Entry 23.
+- **The other suspects were ruled out:**
+  - on a **fresh** `npm run dev`, in a visible Chrome window with the unchanged Entry 43 code, the page had the sidebar rules, the reopen button was hidden while open, and the click shrank the sidebar from 288px to 0;
+  - `data-sidebar` stayed set (React doesn't reset it);
+  - localStorage only picks the starting state.
+  - The old server had stopped before I could reproduce on it directly, so I used a saved copy of its stale CSS (below).
+- **Why the Entry 43 test missed it:** it only ran on a fresh production build.
+- **New `npm run check:sidebar`** (`scripts/check-sidebar.mjs`, Playwright; `APP_URL`, `HEADED=1`, `SCREENSHOTS=1`, `STALE_CSS=file`):
+  - **It first checks** the page's stylesheets really contain the sidebar rules, and fails with "sidebar CSS missing: is the dev server serving stale CSS? Restart "npm run dev"".
+  - **Then it checks what's on screen:** computed widths, visibility, focus, tooltips, slide overflow, reload, reduced motion, blocked or garbage storage, and mobile.
+- **The shortcut is removed:** no listener, and the tooltip says just "Toggle sidebar".
+- **Collapsed icon rail:**
+  - the aside goes from 18rem to 4rem (`w-16`) in 250ms;
+  - the full panel fades and slides left, then is invisible (out of the Tab order);
+  - the rail (shark tile, the toggle, New chat as a gold icon with a "New chat" tooltip) fades in and is invisible while open;
+  - the reopen button in the chat area is removed;
+  - focus moves to the rail's toggle and back.
+  - The shark tile is now `SharkTile` in `sidebar-nav.tsx`.
+- **Less fragile styling:**
+  - the open/collapsed styles are now Tailwind utility classes on the elements, using two variants in `app/globals.css` (`sidebar-collapsed:` matches `html[data-sidebar="closed"]`; `sidebar-animate:` turns the slide on after the first toggle, and only without reduced motion);
+  - the aside also renders `data-state="expanded|collapsed"` from React, for tests and tools.
+
+**Did it work?**
+- **`npm run check:sidebar`: all 29 checks pass** on a production build and on a fresh `npm run dev` in visible Chrome:
+  - 288px open and 64px collapsed; the chat column widens by 224px;
+  - no horizontal scrollbar; both tooltips are right; Cmd/Ctrl+Shift+S does nothing;
+  - Tab, Enter and Space work, focus moves, and `aria-expanded` and `data-state` agree with the screen;
+  - collapsed at first paint after a refresh, with no transition;
+  - reduced motion is instant; blocked or garbage storage still works;
+  - mobile shows no sidebar and the drawer still opens; the mobile screenshot differs from the pre-Entry-43 shot by 1 byte of 3.9M.
+- **With the old server's stale CSS swapped in** (`STALE_CSS`), the check **fails**: "sidebar CSS missing…", the sidebar stays 288px, and the chat column doesn't widen. So it now catches the bug the team saw.
+- tsc, eslint, build and `check:presets` pass.
+- **Screenshots:** `docs/screenshots/desktop-44-sidebar-open.png`, `-sidebar-collapsed.png`, `-tooltip-toggle.png`, `-tooltip-new-chat.png`, `desktop-44-sidebar-slide.gif`, `mobile-44-unchanged.png`.
+
+**Troubleshooting or redirection (if any):**
+1. **The stale dev server stopped** (not by me) between finding it and reproducing on it. Reproduced instead by serving its saved stale CSS to the page.
+2. **The first rail build animated nothing on the slide's offset.** Tailwind v4 moves elements with the `translate` property, not `transform`, so the transition list now names `translate`.
+3. **Reduced motion still animated (0.25s) at first.** The `sidebar-animate:` classes beat `motion-reduce:transition-none` by CSS order. Fixed by building the reduced-motion condition into the `sidebar-animate:` variant itself. Caught by the new check before it shipped.
+4. **For the team:** restart any long-running `npm run dev` after pulling CSS changes. `npm run check:sidebar` will flag a stale one.
+
+**Screenshot / commit:** `docs/screenshots/*-44-*`
+
+---
+
 <!-- Copy an entry block above for each new prompt -->

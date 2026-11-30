@@ -21,9 +21,19 @@ export const viewport: Viewport = {
   themeColor: "#000000",
 };
 
+// Entry 43: the desktop sidebar's open/hidden choice is saved in localStorage. This tiny script runs
+// before the first paint and marks <html> when it was hidden, so a refresh doesn't flash the sidebar
+// open and then close it (Next.js guide: preventing flash before hydration). try/catch: storage can
+// be blocked (private windows); then the sidebar simply starts open.
+const SIDEBAR_SCRIPT = `(function(){try{if(localStorage.getItem("csulb-sidebar")==="closed")document.documentElement.setAttribute("data-sidebar","closed")}catch(e){}})()`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${publicSans.variable} h-full antialiased`}>
+    // suppressHydrationWarning: the script above may add data-sidebar before React hydrates.
+    <html lang="en" className={`${publicSans.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SIDEBAR_SCRIPT }} />
+      </head>
       <body className="h-full">{children}</body>
     </html>
   );

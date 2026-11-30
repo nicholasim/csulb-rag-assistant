@@ -3,6 +3,21 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Collapsible desktop sidebar (Entries 43-44). <html data-sidebar="closed"> is set before the first
+   paint (app/layout.tsx) and on every toggle (components/chat/sidebar-toggle.tsx).
+   sidebar-collapsed: styles the collapsed rail state; sidebar-animate: turns the slide on only after
+   the first toggle, so a saved "collapsed" doesn't animate on page load. Used as Tailwind classes on
+   the sidebar elements in chat-app.tsx. */
+@custom-variant sidebar-collapsed (&:where(html[data-sidebar="closed"] *));
+/* (Only without reduced motion: then the sidebar just shows or hides. A separate
+   motion-reduce:transition-none class lost to these classes by CSS order, Entry 44.) */
+@custom-variant sidebar-animate {
+  @media (prefers-reduced-motion: no-preference) {
+    &:where(html[data-sidebar-ready] *) {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
   --color-background: var(--background);

@@ -20,7 +20,8 @@
     "english-words": "tsx scripts/build-english-words.ts",
     "explain": "tsx scripts/explain.ts",
     "embeddings": "tsx scripts/build-embeddings.ts",
-    "check:test-rules": "tsx scripts/check-test-rules.ts"
+    "check:test-rules": "tsx scripts/check-test-rules.ts",
+    "check:sidebar": "node scripts/check-sidebar.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

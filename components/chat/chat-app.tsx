@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { MenuIcon, PencilIcon, SquarePenIcon } from "lucide-react";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,8 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import type { ChatMessage, ChatResponse, Stage } from "@/lib/rag";
 import { AssistantMessage, type AssistantTurn } from "./assistant-message";
 import { ChatInput } from "./chat-input";
-import { CategoryList, Wordmark } from "./sidebar-nav";
+import { CategoryList, SharkTile, Wordmark } from "./sidebar-nav";
+import { IconButtonWithTooltip, SidebarToggle, useSidebarOpen } from "./sidebar-toggle";
 import { Welcome } from "./welcome";
 
 type UserTurn = { id: string; role: "user"; content: string };
@@ -214,6 +215,22 @@ export function ChatApp({ pageCount }: { pageCount: number }) {
     setMenuOpen(false);
   }
 
+  // Entries 43-44: after collapsing or expanding the sidebar, keep keyboard focus on the toggle that's
+  // now visible (the one in the rail, or the one in the full sidebar's header). A hidden element
+  // can't take focus, and the panel becomes visible a frame or two after the click, so try again
+  // for a few frames until it does.
+  const focusSidebarToggle = useCallback((open: boolean) => {
+    const id = open ? "sidebar-toggle-full" : "sidebar-toggle-rail";
+    let tries = 0;
+    const tryFocus = () => {
+      const el = document.getElementById(id);
+      el?.focus();
+      if (document.activeElement !== el && ++tries < 20) requestAnimationFrame(tryFocus);
+    };
+    requestAnimationFrame(tryFocus);
+  }, []);
+  const sidebarOpen = useSidebarOpen();
+
   // Sidebar category: put its starter question in the box so the student can edit or send it.
   function pickCategory(starter: string) {
     setMenuOpen(false);
@@ -221,27 +238,48 @@ export function ChatApp({ pageCount }: { pageCount: number }) {
   }
 
   return (
-    <div className="flex h-dvh bg-background">
-      {/* Desktop sidebar */}
-      {/* relative: the category buttons' hidden screen-reader labels (sr-only = position: absolute)
-          must be positioned inside this scroll box. Without it they were placed against the page and
-          made it 183px taller than the window, so the whole page could scroll (Entry 26). */}
-      <aside className="relative hidden w-72 shrink-0 flex-col gap-8 overflow-y-auto bg-sidebar px-4 py-6 text-sidebar-foreground lg:flex">
-        <div className="flex flex-col gap-5 px-1">
-          <Wordmark />
-          <Button
-            variant="outline"
-            onClick={newChat}
-            className="h-10 justify-start gap-2 border-sidebar-border bg-transparent px-3 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-sidebar-ring"
-          >
-            <SquarePenIcon data-icon="inline-start" className="text-gold" />
-            New chat
-          </Button>
+    <div className="flex h-dvh overflow-x-hidden bg-background">
+      {/* Desktop sidebar (Entries 43-44). The toggle collapses it to a narrow icon rail; the width
+          animates and the chat column widens to fill. The state is on <html data-sidebar="closed">
+          (see sidebar-toggle.tsx); the sidebar-collapsed: / sidebar-animate: variants in
+          app/globals.css match it. data-state is for tests and tools. */}
+      <aside
+        id="desktop-sidebar"
+        aria-label="Sidebar"
+        data-state={sidebarOpen ? "expanded" : "collapsed"}
+        className="relative hidden w-72 shrink-0 overflow-hidden bg-sidebar text-sidebar-foreground ease-out lg:block sidebar-collapsed:w-16 sidebar-animate:transition-[width] sidebar-animate:duration-250"
+      >
+        {/* Full sidebar. When collapsed it fades and slides left, then becomes invisible (out of the
+            Tab order). It's absolute (and so a positioned box): the category buttons' hidden
+            screen-reader labels (sr-only) must be placed inside this scroll box, or they made the page
+            183px taller than the window (Entry 26). */}
+        <div className="absolute inset-y-0 left-0 flex w-72 flex-col gap-8 overflow-y-auto px-4 py-6 ease-out sidebar-collapsed:invisible sidebar-collapsed:-translate-x-4 sidebar-collapsed:opacity-0 sidebar-animate:transition-[opacity,translate,visibility] sidebar-animate:duration-200">
+          <div className="flex flex-col gap-5 px-1">
+            <div className="flex items-center justify-between gap-2">
+              <Wordmark />
+              <SidebarToggle id="sidebar-toggle-full" onToggled={focusSidebarToggle} />
+            </div>
+            <Button
+              variant="outline"
+              onClick={newChat}
+              className="h-10 justify-start gap-2 border-sidebar-border bg-transparent px-3 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-sidebar-ring"
+            >
+              <SquarePenIcon data-icon="inline-start" className="text-gold" />
+              New chat
+            </Button>
+          </div>
+          <CategoryList onPick={pickCategory} />
         </div>
-        <CategoryList onPick={pickCategory} />
+        {/* Collapsed rail (Entry 44): only the shark, the toggle, and New chat as an icon. Invisible
+            (and out of the Tab order) while the sidebar is open. */}
+        <div className="absolute inset-y-0 left-0 invisible flex w-16 flex-col items-center gap-3 py-6 opacity-0 ease-out sidebar-collapsed:visible sidebar-collapsed:opacity-100 sidebar-animate:transition-[opacity,visibility] sidebar-animate:duration-200">
+          <SharkTile />
+          <SidebarToggle id="sidebar-toggle-rail" onToggled={focusSidebarToggle} />
+          <IconButtonWithTooltip id="sidebar-new-chat-rail" label="New chat" icon={SquarePenIcon} onClick={newChat} className="text-gold hover:text-gold" />
+        </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative flex min-w-0 flex-1 flex-col">
         {/* Mobile header with the slide-out menu */}
         <header className="flex items-center justify-between gap-3 bg-sidebar px-4 py-3 text-sidebar-foreground lg:hidden">
           <Wordmark />
