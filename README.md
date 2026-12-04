@@ -113,6 +113,7 @@ It only re-embeds sections whose text changed. Run `npm run check:coverage` and 
 | Community questions | 10 of 10 (11/29/2026) | `docs/test-results-community.md` |
 | Club and gaming questions | 7 of 7 (11/29/2026) | `docs/test-results-clubs.md` |
 | Abbreviation and "best" questions | 10 of 10 (11/29/2026) | `docs/test-results-abbreviations.md` |
+| Held-out set (25 new questions, never tested or tuned on) | 22 of 25 (12/3/2026) | `docs/test-results-held-out.md` |
 | Preset questions (every clickable question in the app) | 222 of 228 in the full run (11/29/2026) | `docs/test-results-presets.md` |
 | Expected page reaches the top 8 sent to Gemini | 152 of 157 questions (4 have no approved page) | `npm run check:coverage` |
 | Cost | about $0.0035 per question | prompt log, Entry 23 |

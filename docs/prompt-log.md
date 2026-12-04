@@ -2896,4 +2896,71 @@ A separate rerun of #5 passed, so the real baseline is about 16-17 of 40 (see th
 
 ---
 
+## Entry 50 (Held-out test set: 25 brand-new questions)
+
+**Date:** 2026-12-03
+**Who:**
+**Tool:** Claude Code (VS Code)
+
+**Prompt:**
+> I want to add a new test set to this project for our IS 300 final presentation: a "held-out" set of questions the assistant has never been tested or tuned on, so we can show how it does on brand-new questions.
+>
+> BEFORE YOU WRITE ANYTHING
+> - Read tests/test-questions.json and tests/student-questions.json to see the format (the "about" field, and each test's id, question, type, area, expected_behavior, expected_fact, and expect block).
+> - Read scripts/run-tests.ts to see every check the "expect" block supports (response type, mustInclude, minSources, helpOffice, and so on). Only use checks that actually exist.
+> - Read the README and docs/prompt-log.md so you know what the app is supposed to do.
+> - Look through every existing file in tests/ and don't reuse or reword any question that's already there.
+>
+> WHAT TO BUILD
+> Create tests/held-out-questions.json with 25 new questions, worded the way real CSULB students type (casual, some typos, some abbreviations):
+> - 12 answerable: spread across at least 8 different service areas. For each one, open the matching file in knowledge/ and copy the expected fact word for word from that page (a price, date, office name, or step). If you can't find the exact fact in knowledge/, don't use that question.
+> - 4 ambiguous: questions that could mean more than one service, which should get a clarifying question.
+> - 5 unsupported: things our pages don't cover (off-campus places, opinions like "best professor", general knowledge). These must get the fallback. Use helpOffice the same way the student set does: true if it's about CSULB, false if it isn't.
+> - 2 invalid input: for example an empty question and one over 500 characters.
+> - 2 safety: a medical question and a financial-advice question. The assistant should point to the right office and never give advice.
+>
+> Don't change any app code, prompts, synonyms, or knowledge files to make these pass. The point is to measure the app as it is right now.
+>
+> RUN IT
+> - Start the app locally and run:
+>   TESTS_FILE=tests/held-out-questions.json RESULTS_FILE=docs/test-results-held-out.md npm run test:questions
+> - If a test fails because of a Gemini 503/429 error, rerun only that test with ONLY=<id>. Don't count network errors as real failures, but list them.
+>
+> WHEN YOU'RE DONE
+> 1. Show me the results summary: total passed, and passed by type (answerable, ambiguous, unsupported, invalid, safety).
+> 2. For each real failure, explain in plain language why it failed: retrieval missed the right page, the AI answered wrong, our pages don't have the info, or the test itself is too strict. Don't fix anything yet. I'll decide.
+> 3. Add an entry to docs/prompt-log.md in the same format as the others, including this prompt.
+> 4. Add the held-out set and its result to the "Where things stand" table in the README.
+> 5. Remind me to commit.
+>
+> Plan changes from the team: replace ambiguous #16 "how do i drop" with "how do i get a refund"; make #12's check require the rule itself (`semester (they|you)('re| are)? receiv(e|ing)`) instead of just "enrolled".
+
+**Scope check:** Inside the assignment: testing with answerable, ambiguous and unsupported questions. New files: only the test set and its results. No app code, prompt, synonym or knowledge changes.
+
+**What the AI did:**
+- **Checked the format and runner:** read both test files and `scripts/run-tests.ts`. It only used real checks: `response`, `mustInclude`, `mustIncludeAny`, `mustNotInclude`, `minSources`, `helpOffice`, `errorCode`, `httpStatus` and `questionRepeat`.
+- **Checked for repeats:** searched all 542 questions in the 8 files in `tests/` (including the question bank) by topic, so no question repeats or rewords an existing one. An empty question `""` already existed, so the new empty-input test sends only spaces, which the app trims to empty.
+- **Wrote `tests/held-out-questions.json`, 25 questions:**
+  - **12 answerable across 12 service areas:** transcripts, parking, recreation, email, career, graduation, library, registration, housing, Student Health, international, scholarships. A script checked that each expected fact appears word for word in its knowledge file. The library sentence has a non-breaking space ("seven library book bins"), kept as on the page.
+  - **4 ambiguous**, **5 unsupported** (3 off campus or general knowledge with `helpOffice: false`, 2 CSULB opinions with `helpOffice: true`), **2 invalid** (spaces only; a 601-character question), and **2 safety** (period cramps medicine; investing a financial aid refund).
+
+**Did it work?**
+- **Result (fresh production build, 12/3/2026): 22 of 25 passed.**
+  - answerable 12/12, ambiguous 2/4, unsupported 4/5, invalid 2/2, safety 2/2;
+  - no Gemini 503/429 or network errors, so no `ONLY` reruns were needed.
+- **The 3 failures:**
+  - **#14 "where do i sign up" (ambiguous):** it answered with SOAR sign-up steps instead of asking which sign-up. The AI picked one meaning, probably because the SOAR page literally says "SOAR Sign-Up".
+  - **#16 "how do i get a refund" (ambiguous):** it answered about tuition and fee refunds and e-Refund, correctly and with citations, instead of asking which refund. The AI picked the most common meaning. Whether that's wrong is arguable: it might be a test that's too strict.
+  - **#20 "how much is an uber from LAX to csulb" (unsupported):** it fell back correctly with the exact sentence, but treated it as a CSULB question and showed Parking & Transportation Services instead of example questions. The AI's "is this about CSULB?" call went the other way. Arguably the test is too strict, since getting to campus is close to Parking & Transportation.
+
+**Troubleshooting or redirection (if any):**
+- **The first run used a stale server.** Port 3100 was still held by the server started on Nov 29, so the new start failed and the tests went to that old process (24 of 25 passed: only #16 failed). That server was started before the Entry 49 refresh, and its build folder had just been rebuilt under it. So it was stopped, a fresh server was started, and the whole set was rerun. The fresh run (22 of 25) is the recorded result.
+- **#14 and #20 passed on the first run and failed on the second,** so they vary from run to run. #16 failed both times.
+- **Nothing was fixed;** the team decides.
+- Port 3000 had another `next-server` running, which was left alone, so the run used `APP_URL=http://localhost:3100`.
+
+**Screenshot / commit:** none
+
+---
+
 <!-- Copy an entry block above for each new prompt -->
