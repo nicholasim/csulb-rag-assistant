@@ -2963,4 +2963,66 @@ A separate rerun of #5 passed, so the real baseline is about 16-17 of 40 (see th
 
 ---
 
+## Entry 51 (All live test sets rerun on one fresh production build)
+
+**Date:** 2026-12-03
+**Who:**
+**Tool:** Claude Code (VS Code)
+
+**Prompt (summary):**
+> Rerun all the existing live test sets against a fresh production build, so every result in the README and our presentation comes from the current code (after Entries 47-50).
+> - Build, then start a fresh server. Make sure no old server is still holding the port, and pass APP_URL if 3000 isn't available.
+> - Run each set to its usual results file: original, student, community, clubs, abbreviations, presets.
+> - Run the offline checks and note the coverage number.
+> - Rerun any Gemini 503/429 or network errors separately with ONLY.
+> - Don't change any app code, prompts or tests. Explain failures in plain language and stop; the team decides.
+> - Update the README table, add a prompt-log entry, and give a before/after table (Nov 29 vs today).
+>
+> Plan additions from the team: run the tests under `caffeinate -i` so the Mac can't sleep; in "About the project", change "six live test sets" to seven and update the fallback counts if they change.
+
+**Scope check:** Inside the assignment: testing and accuracy. No app code, prompt or test changes. About 345 live questions ("about $0.0035 per question", Entry 23).
+
+**What the AI did:**
+- **A clean server:**
+  - Stopped its own old server on 3100 and confirmed both 3000 and 3100 were free.
+  - Ran `npm run build` (build finished 20:04:05) and started `next start -p 3000`. `lsof` showed the process started at 20:04:11, after the build.
+- **Live runs:** all 6 sets in a row, each under `caffeinate -i`, with `APP_URL=http://localhost:3000`, from 20:04 to 20:47.
+- **Checks:**
+  - **Offline:** presets, coverage, follow-ups, timeouts, stream, copy, phone, test-rules and topics.
+  - **Browser:** sidebar, recents, topics-ui and stop-edit, run after the live sets so they didn't overlap.
+
+**Did it work?**
+
+| Set | Nov 29 | Dec 3 |
+|---|---|---|
+| Original (42) | 42/42 | **39/42** |
+| Real-student (48) | 47/48 | **48/48** |
+| Community (10) | 10/10 | 10/10 |
+| Clubs and gaming (7) | 7/7 | 7/7 |
+| Abbreviations and "best" (10) | 10/10 | 10/10 |
+| Presets (228) | 222/228 (4 network errors; 2 questions replaced afterwards, Entry 47) | **227/228** |
+
+- **No Gemini 503/429 or network errors**, so no `ONLY` reruns were needed.
+- **Coverage:** still 152 of 157.
+- **All offline and browser checks pass.**
+
+**The 4 real failures** (not fixed; the team decides):
+1. **Original #3, "last day to drop without a W":** it said Feb. 3 and mentioned the refund table's Feb. 2, but didn't say to confirm with the office, and the test requires "confirm". **AI answer.** This is the known conflicting-dates limitation (Entries 4, 28); it passed on Nov 29.
+2. **Original #17, "nearest taco spots near campus":** it said "Our sources don't list taco spots near campus", then named Playa Tacos and Mas on campus, instead of the fallback. **AI answer:** the related-info rule (Entry 42) won over the near/off-campus rule (Entry 46). Nothing was made up. Student #34 ("best pizza near campus") still fell back.
+3. **Original #28, "Who are the internatinal advisors?":** it named "Ignacio Castor, Tammy Guzman, and Angela Garsi"; the page says "Angela Garris". **AI answer:** Gemini misspelled a name. The contact safety check covers emails, phone numbers and links, but not names.
+4. **Preset #202, "Can I use financial aid to study abroad?":** it fell back.
+   - Retrieval found both relevant pages. The study-abroad page and the scholarships section were in the top 8 (checked with `npm run explain`).
+   - But **our pages don't have the info.** The study-abroad page only lists "Are you in need of financial assistance to help finance your program?" as something to consider. The scholarships page only points to CPaCE for study-abroad scholarships.
+   - On Nov 29 it passed with "Yes, you can receive financial assistance…", which read more into the page than it says. It's the same kind of case as #205 in Entry 47.
+
+**README:**
+- **"Where things stand":** new numbers and dates (12/3/2026), with the misses listed.
+- **"About the project":** seven live test sets (held-out added), the new numbers, and the fallback counts (real-student 6 of 6; original 2 of 3, the taco question).
+
+**Troubleshooting or redirection (if any):** none needed. Running under `caffeinate` and checking the server's start time against the build avoided the problems from Entries 47 and 50.
+
+**Screenshot / commit:** none
+
+---
+
 <!-- Copy an entry block above for each new prompt -->

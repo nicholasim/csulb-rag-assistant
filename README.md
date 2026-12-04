@@ -108,19 +108,22 @@ It only re-embeds sections whose text changed. Run `npm run check:coverage` and 
 | Official pages in the knowledge base | 151 (760 sections) | `knowledge/` |
 | Offices for the Who can help card | 42 | `lib/data/directory.json` |
 | Topic pages | 9 categories, 38 subtopics | `npm run check:topics` |
-| Original test set | 42 of 42 passed (11/29/2026) | `docs/test-results.md` |
-| Real-student set (messy wording) | 47 of 48 passed (11/29/2026) | `docs/test-results-students.md` |
-| Community questions | 10 of 10 (11/29/2026) | `docs/test-results-community.md` |
-| Club and gaming questions | 7 of 7 (11/29/2026) | `docs/test-results-clubs.md` |
-| Abbreviation and "best" questions | 10 of 10 (11/29/2026) | `docs/test-results-abbreviations.md` |
+| Original test set | 39 of 42 passed (12/3/2026) | `docs/test-results.md` |
+| Real-student set (messy wording) | 48 of 48 passed (12/3/2026) | `docs/test-results-students.md` |
+| Community questions | 10 of 10 (12/3/2026) | `docs/test-results-community.md` |
+| Club and gaming questions | 7 of 7 (12/3/2026) | `docs/test-results-clubs.md` |
+| Abbreviation and "best" questions | 10 of 10 (12/3/2026) | `docs/test-results-abbreviations.md` |
 | Held-out set (25 new questions, never tested or tuned on) | 22 of 25 (12/3/2026) | `docs/test-results-held-out.md` |
-| Preset questions (every clickable question in the app) | 222 of 228 in the full run (11/29/2026) | `docs/test-results-presets.md` |
+| Preset questions (every clickable question in the app) | 227 of 228 (12/3/2026) | `docs/test-results-presets.md` |
 | Expected page reaches the top 8 sent to Gemini | 152 of 157 questions (4 have no approved page) | `npm run check:coverage` |
 | Cost | about $0.0035 per question | prompt log, Entry 23 |
 
-About the presets: the 6 misses in that run are explained in Entry 47 of the prompt log. Four were network errors after the laptop went to sleep, and they passed on rerun. The other two fell back correctly because our pages don't answer them, so they were swapped for questions the pages do answer, and both passed.
+The six other 12/3 runs all used one fresh production build of the current code (prompt log, Entry 51), with no network errors. The held-out set ran earlier that day on its own fresh build (Entry 50).
 
-The one real-student miss was #31, "did my FAFSA go through", a known wording case. The cost figure comes from a full live run of about 135 questions that cost about $0.48.
+- **Original set (3 misses):** #3, the drop deadline, gave both dates but didn't say to confirm them, a known limitation. #17, taco spots near campus, said our sources don't list any, then named an on-campus taco place instead of giving the fallback. #28 spelled an advisor's name "Garsi" instead of "Garris".
+- **Presets (1 miss):** #202, "Can I use financial aid to study abroad?", fell back, because our pages don't actually say.
+
+The cost figure comes from a full live run of about 135 questions that cost about $0.48.
 
 ## Known limitations
 
@@ -186,14 +189,15 @@ There's also a list of 42 campus offices. It's only used to pick the Who can hel
 
 ### How we tested it, and the tradeoffs we made
 
-We keep six live test sets and record every run in `docs/test-results*.md`. The latest runs:
+We keep seven live test sets and record every run in `docs/test-results*.md`. The latest runs:
 
-- the original set: 42 of 42;
-- the real-student set, with messy wording: 47 of 48;
+- the original set: 39 of 42;
+- the real-student set, with messy wording: 48 of 48;
 - community questions 10 of 10, club and gaming questions 7 of 7, abbreviation questions 10 of 10;
-- the preset questions: 222 of 228 in the full run.
+- the preset questions: 227 of 228;
+- the held-out set, 25 questions the assistant was never tested or tuned on: 22 of 25.
 
-Four of those six preset misses were network errors after the laptop went to sleep, and they passed on rerun. The other two fell back correctly because our pages don't answer them, so we swapped in questions the pages do answer, and both passed.
+The misses are listed under [Where things stand](#where-things-stand). One is worth calling out: in the original set, the assistant spelled an advisor's name "Garsi" when the page says "Garris". Our code double-checks emails, phone numbers and links, but not names.
 
 There are offline checks too. In 152 of 157 coverage questions, the expected page makes it into the top 8 sections Gemini sees. Others cover citations, phone formatting, timeouts and the UI.
 
@@ -201,7 +205,7 @@ We made some tradeoffs along the way. Answers come from a cheaper model, `gemini
 
 ### Expected value
 
-Students get one place to ask, and every answer links back to the official page so they can double-check it. Unsupported questions fell back in the latest runs, 3 of 3 in the original set and 6 of 6 in the real-student set, so students aren't handed made-up answers.
+Students get one place to ask, and every answer links back to the official page so they can double-check it. In the latest runs, unsupported questions fell back 6 of 6 times in the real-student set and 2 of 3 in the original set. The third, taco spots near campus, didn't make anything up. It said our sources don't list taco spots near campus, then mentioned an on-campus taco place instead of giving the fallback.
 
 It's cheap to run, too: about $0.0035 per question, so $5 covers about 1,400 student questions.
 
