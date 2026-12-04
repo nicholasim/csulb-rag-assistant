@@ -8,7 +8,7 @@ A chat assistant for CSULB students. You ask a question about a campus service (
 
 ## What it does
 
-- **Answers with sources.** Every answer has numbered citations. Click a source chip and you see the exact passage plus a link to the csulb.edu page.
+- **Answers with sources.** Every answer has numbered citations. Click a source chip and you see the exact passage plus a link to the official page.
 - **Asks when it's not sure what you mean.** "How do I apply?" could be admission, scholarships, graduation or financial aid, so it asks which one.
 - **Admits when it doesn't know.** You get the exact sentence "I do not have enough information in the provided CSULB sources." It usually also shows a **Who can help** card with the right office's name, page, and its phone or email when we've verified them. Off-campus questions get example questions instead. There's also a "Request this topic" button, which logs only the question text.
 - **Crisis messages skip everything else.** They get a fixed reply with CAPS crisis contacts from the CAPS page, plus 911 and the 988 Lifeline. No AI is involved.
@@ -24,7 +24,7 @@ A chat assistant for CSULB students. You ask a question about a campus service (
 
 ## How it works
 
-1. **The knowledge base.** We downloaded 151 official CSULB pages (csulb.edu and asicsulb.org) and saved them word for word as text files in `knowledge/`. They're split into 760 sections. Club and student-group pages get emails, phone numbers and staff contact lines stripped out before saving. A separate list of 42 campus offices lives in `lib/data/directory.json`; it's only used for the Who can help card, never as a source for answers.
+1. **The knowledge base.** We downloaded 151 official CSULB pages (mostly csulb.edu, plus ASI's sites asicsulb.org and asirecreation.org, and CSULB's IT help center on csulb.teamdynamix.com) and saved them word for word as text files in `knowledge/`. They're split into 760 sections. Club and student-group pages get emails, phone numbers and staff contact lines stripped out before saving. A separate list of 42 campus offices lives in `lib/data/directory.json`; it's only used for the Who can help card, never as a source for answers.
 2. **Quick checks first.** Crisis words get the crisis reply right away. "hi" and "thanks" get a canned reply. Typos get fixed for searching.
 3. **Rewriting the question.** A small Gemini call turns your wording into 1 to 3 clean search queries ("how much $$ to park for the whole yr" becomes something about semester parking permit prices). It strips out IDs, emails and phone numbers first. The built-in preset questions skip this step.
 4. **Finding the right sections.** Two searches run side by side. One matches keywords (BM25). The other matches meaning, using embeddings we built ahead of time. The results get merged and the top 8 sections move on. If nothing scores well enough, you get the fallback without any AI call.
@@ -71,7 +71,9 @@ For a production build: `npm run build`, then `npm run start`.
   - `TESTS_FILE` picks the set; the default is `tests/test-questions.json`.
   - `RESULTS_FILE` says where the results table goes.
   - `ONLY=3,7` runs just those tests, and `APP_URL` points at the app.
-  - Other sets are `tests/student-questions.json`, `tests/preset-questions.json`, `tests/community-questions.json`, `tests/club-and-gaming-questions.json` and `tests/abbreviation-questions.json`.
+  - Other sets are `tests/student-questions.json`, `tests/preset-questions.json`, `tests/community-questions.json`, `tests/club-and-gaming-questions.json`, `tests/abbreviation-questions.json` and `tests/held-out-questions.json`.
+  - For example, the held-out set: `TESTS_FILE=tests/held-out-questions.json RESULTS_FILE=docs/test-results-held-out.md npm run test:questions`
+  - Before you trust a result, stop any old server and test a fresh `npm run build` plus `npm run start`. An old server still holding the port once gave us a bad run (prompt log, Entries 50 and 51).
 - `npm run test:stop-edit` checks that stop and edit keep the chat history right.
 
 **Offline checks** (no Gemini calls): `check:presets`, `check:coverage`, `check:follow-ups`, `check:timeouts`, `check:stream`, `check:copy`, `check:phone`, `check:test-rules`, `check:topics`
@@ -127,7 +129,7 @@ The cost figure comes from a full live run of about 135 questions that cost abou
 
 ## Known limitations
 
-These come from `docs/requirements-checklist.md`.
+These come from `docs/requirements-checklist.md` and the prompt log (Entries 50 and 51 for the newest ones).
 
 - **Conflicting dates.** The enrollment page lists two different dates for the Spring 2027 drop deadline (Feb. 3 and Feb. 2). The prompt says to show both, but Gemini doesn't always do it.
 - **Scores can't tell an unsupported question from an answerable one.** Keyword and meaning scores overlap, so the no-AI cutoff only catches near-empty matches. Gemini's grounding rules do most of the work there.
@@ -138,6 +140,9 @@ These come from `docs/requirements-checklist.md`.
 - **Who can help isn't always specific.** When no office matches well, it shows Dean of Students instead of guessing.
 - **Gemini can be busy.** A 503 shows "Gemini is busy, try again", even on the paid tier. Every question finishes within about 28 seconds, either with an answer or a friendly error.
 - **Follow-up suggestions** match a page Gemini was shown, but that page doesn't always state the specific fact.
+- **Names in answers can be misspelled.** Gemini wrote "Angela Garsi" when the page says "Angela Garris" (original test #28, Entry 51). The contact check covers emails, phone numbers and links, but not names.
+- **Near-campus questions can get on-campus info instead of the fallback.** "Taco spots near campus" got an on-campus taco place (original test #17, Entry 51).
+- **Very short ambiguous questions sometimes get guessed.** "how do i get a refund" and "where do i sign up" got the most common meaning instead of a clarifying question (held-out #16 and #14, Entry 50). It changes from run to run: #14 passed once and failed the next time.
 - **Names** in a question can still reach the search queries. IDs, SSNs, emails and phone numbers get stripped by code, but names depend on the rewrite prompt.
 - **ALL CAPS words are never spell-corrected**, so "PARKNG PERMIT" won't get fixed.
 - **Recents is per browser.** On a shared or lab computer, the next person could see the list.
@@ -181,7 +186,7 @@ If you'd rather browse, "Browse by service" in the sidebar opens topic pages tha
 
 ### Where the information comes from and how the assistant uses it
 
-Everything comes from official CSULB pages (csulb.edu and asicsulb.org). They started with the approved sources table in our design brief, plus pages the team approved later to fill gaps. There are 151 of them, copied word for word, and each one shows the date we last checked it.
+Everything comes from official CSULB pages: mostly csulb.edu, plus ASI's sites (asicsulb.org, asirecreation.org) and CSULB's IT help center (csulb.teamdynamix.com). They started with the approved sources table in our design brief, plus pages the team approved later to fill gaps. There are 151 of them, copied word for word, and each one shows the date we last checked it.
 
 Club and student-group pages have emails, phone numbers and staff contact lines stripped out before they're saved. Office pages keep the office's own phone and email, but never staff names. BeachSync, where most club listings live, is only linked, never downloaded.
 

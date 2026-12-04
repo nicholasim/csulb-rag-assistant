@@ -1,5 +1,7 @@
 # Requirements Checklist: CSULB Services RAG Assistant
 
+> **Note (2026-12-03):** this checklist is a historical record from development, so some numbers in it (like "18 pages") are out of date. README.md has the current numbers.
+
 Built from the assignment handout (`docs/is300 capstone.pdf`) and our Solution Design Brief (`docs/IS300 – Solution Design Brief.pdf`). Updated at the end of every phase, together with `docs/prompt-log.md`.
 
 **Last updated:** 2026-11-24, after Entry 33: the chat route's hosting limit was raised to 40s (28s budget + 12s of headroom).

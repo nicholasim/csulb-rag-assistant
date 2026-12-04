@@ -3025,4 +3025,49 @@ A separate rerun of #5 passed, so the real baseline is about 16-17 of 40 (see th
 
 ---
 
+## Entry 52 (Final README accuracy pass)
+
+**Date:** 2026-12-03
+**Who:**
+**Tool:** Claude Code (VS Code)
+
+**Prompt (summary):**
+> Do a final pass on README.md so everything matches the repo as of Entry 51 (the presentation is based on it).
+> - **Audit first, without editing:** check pages, sections, offices, topics, every test result and date, model defaults, npm scripts and the prompt-log count against the repo. Any number that appears twice must match. List what's wrong and wait for OK.
+> - **Add:**
+>   - Known limitations from the Dec 3 runs (the misspelled name, near-campus questions getting on-campus info, short ambiguous questions getting guessed);
+>   - the held-out test command and set, and a line about testing on a fresh server;
+>   - one line at the top of docs/requirements-checklist.md saying it's a historical record.
+> - README plus that one line only. Same voice, no em dashes, no invented numbers, no live tests.
+
+**Scope check:** Inside the assignment: docs only (README.md, one line in the checklist, this entry). No app code, tests, prompts or knowledge files; no live tests.
+
+**What the AI did:**
+- **Audited every number against the repo. These all matched:**
+  - 151 pages (`knowledge/`), 760 sections (`loadChunks()`), 42 offices (directory.json), 9 categories and 38 subtopics (`TOPICS`);
+  - all 7 test results and dates against the summary line of each `docs/test-results*.md`;
+  - coverage 152 of 157;
+  - model defaults: `gemini-3.5-flash-lite` (answer and rewrite), `gemini-3.8-flash` (backup), `gemini-embedding-001`;
+  - `TOP_K = 8`, `MAX_CHATS = 30`, `REQUEST_BUDGET_MS = 28_000`, `MAX_QUESTION_LENGTH = 500`;
+  - all 23 npm scripts the README names, matching package.json exactly.
+  - The prompt log has 51 entries (1-51, none missing). Every number used twice in the README matched.
+- **Found and fixed:**
+  - The README said the pages come from "csulb.edu and asicsulb.org". The `url:` headers show 142 www.csulb.edu, 4 www.asicsulb.org, 2 asirecreation.org, 2 csulb.teamdynamix.com and 1 beachid.csulb.edu. Both places now say "mostly csulb.edu, plus ASI's sites … and CSULB's IT help center".
+  - A source chip linked "to the csulb.edu page"; it now says "to the official page".
+  - The test-set list was missing the held-out set.
+  - "Known limitations" said it came only from the checklist.
+- **Added:**
+  - 3 limitations: a misspelled name in an answer (Entry 51 #28); a near-campus question getting on-campus info (Entry 51 #17); short ambiguous questions getting guessed, which varies from run to run (Entry 50 #14 and #16);
+  - the held-out test command, and a line to test on a fresh build after stopping any old server;
+  - a dated note at the top of docs/requirements-checklist.md.
+- **Left as is, because they can't be checked against the repo:** the cost figures ("about $0.0035 per question", "about $0.48" for about 135 questions, Entry 23) and the Vercel link.
+
+**Did it work?** Yes. The style check found no em dashes and no filler words. Only README.md, docs/requirements-checklist.md (one line) and this log changed.
+
+**Troubleshooting or redirection (if any):** none.
+
+**Screenshot / commit:** none
+
+---
+
 <!-- Copy an entry block above for each new prompt -->
